@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
 import Seal from '../components/Seal.astro';
+import Sticker from '../components/Sticker.astro';
 import Noren from '../components/Noren.astro';
 import OpenStatus from '../components/OpenStatus.astro';
 import HoursTable from '../components/HoursTable.astro';
@@ -23,6 +24,15 @@ const price = (p: number | number[]) => [p].flat().map((v) => (Number.isInteger(
 const signature = ['Golden Gate Roll', 'Rainbow', 'Spicy Green', 'Caterpillar', 'Nice'].map(
   (n) => items('special-rolls').find((i) => i.name === n)!,
 );
+// Each signature roll, menu tag and dish gets a colour from the fish counter.
+const food = ['tamago', 'salmon', 'wasabi', 'gari', 'maguro'];
+const rollColor = (i: number) => `var(--${food[i % food.length]})`;
+const sectionColor: Record<string, string> = {
+  appetizers: 'wasabi', sashimi: 'maguro', combos: 'salmon', bento: 'tamago', katsu: 'tamago', donburi: 'salmon',
+  noodles: 'gari', 'special-rolls': 'salmon', 'baked-fried': 'tamago', maki: 'wasabi', drinks: 'gari', dessert: 'gari',
+};
+// The roll-name tape under the story: every special roll on the menu.
+const tapeRolls = items('special-rolls').map((i) => i.name);
 const rollAlt: Record<string, string> = {
   'golden-gate': 'Golden Gate roll: California roll topped with salmon, hamachi and tobiko, on a green ceramic plate',
   rainbow: 'Rainbow roll topped with salmon, tuna, white fish, shrimp and avocado',
@@ -44,9 +54,9 @@ const seatings = bookableTimes(site.hours, site.timezone, '2030-01-09', {
 const story =
   'From the family behind O2 Eatery on Solano Avenue: our sushi dinners now have a home of their own in Albany. Rolls and sashimi, bento boxes and bowls of ramen, with sake and Japanese beer alongside.';
 const kitchen = [
-  { img: 'bento', jp: '弁当', name: 'Bento Box', text: 'Salad, six pieces of California roll, gyoza, rice and a croquette, with chicken, salmon, beef or saba.', from: 24, href: '/menu/#bento', alt: 'Salmon bento in a red lacquer box with rice, California roll, gyoza and an orange slice' },
-  { img: 'ramen', jp: 'ラーメン', name: 'Tonkatsu Ramen', text: 'Pork broth, chashu, egg and spinach.', from: 18, href: '/menu/#noodles', alt: 'Tonkatsu ramen in a blue bowl with chashu, a soft egg, spinach and fish cake' },
-  { img: 'katsu', jp: 'カツ', name: 'Katsu Plate', text: 'Chicken or pork katsu with salad, rice and miso soup.', from: 25, href: '/menu/#katsu', alt: 'Katsu plate on a black tray with salad, rice and tempura vegetables' },
+  { img: 'bento', color: 'tamago', jp: '弁当', name: 'Bento Box', text: 'Salad, six pieces of California roll, gyoza, rice and a croquette, with chicken, salmon, beef or saba.', from: 24, href: '/menu/#bento', alt: 'Salmon bento in a red lacquer box with rice, California roll, gyoza and an orange slice' },
+  { img: 'ramen', color: 'gari', jp: 'ラーメン', name: 'Tonkatsu Ramen', text: 'Pork broth, chashu, egg and spinach.', from: 18, href: '/menu/#noodles', alt: 'Tonkatsu ramen in a blue bowl with chashu, a soft egg, spinach and fish cake' },
+  { img: 'katsu', color: 'salmon', jp: 'カツ', name: 'Katsu Plate', text: 'Chicken or pork katsu with salad, rice and miso soup.', from: 25, href: '/menu/#katsu', alt: 'Katsu plate on a black tray with salad, rice and tempura vegetables' },
 ];
 ---
 <Base title={site.name} intro bodyClass="page-home">
@@ -66,12 +76,18 @@ const kitchen = [
       />
     </div>
     <div class="hero__shade" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
     <div class="hero__dark" aria-hidden="true" data-hero-dark></div>
 
     <div class="container hero__inner">
       <div class="hero__content">
         <p class="kicker" data-reveal="up" data-immediate>Japanese restaurant · Albany, CA</p>
-        <h1 id="hero-title" class="hero__title" data-split="lines" data-immediate>Sushi<br /><em>after five.</em></h1>
+        <div class="hero__title-wrap">
+          <h1 id="hero-title" class="hero__title" data-split="lines" data-immediate>Sushi<br /><em>after five.</em></h1>
+          <div class="hero__sticker" data-reveal="scale" data-immediate data-delay="0.55">
+            <Sticker text="Sushi · Sake · Ramen · Bento · " />
+          </div>
+        </div>
         <p class="hero__lead" data-reveal="up" data-delay="0.3" data-immediate>
           Rolls, sashimi, bento and ramen on San Pablo Avenue. Dinner {openRange}, {formatTime(slot.open)} to {formatTime(slot.close)}.
         </p>
@@ -118,6 +134,24 @@ const kitchen = [
     </div>
   </section>
 
+  <!-- ===================================================== ROLL TAPE -->
+  <div class="tape-wrap">
+  <div class="tape" aria-label="Special rolls on the menu">
+    <div class="marquee" id="tape-marquee">
+      {[0, 1].map((copy) => (
+        <ul role="list" class="marquee__track" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {tapeRolls.map((name, i) => (
+            <li><span>{name}</span><span class="tape__dot" style={`--dot:${rollColor(i + 2)}`} aria-hidden="true"></span></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+    <button class="tape__toggle" type="button" data-marquee-toggle aria-controls="tape-marquee" aria-pressed="false">
+      <Icon name="pause" size={18} /><span class="sr-only">Pause scrolling text</span>
+    </button>
+  </div>
+  </div>
+
   <!-- ===================================================== SPECIAL ROLLS -->
   <section class="rolls section theme-pine" aria-labelledby="rolls-title" data-rolls>
     <div class="container">
@@ -139,7 +173,7 @@ const kitchen = [
 
         <ol class="rolls__list" role="list">
           {signature.map((r, i) => (
-            <li class:list={['roll', i === 0 && 'is-active']} data-rolls-item={i}>
+            <li class:list={['roll', i === 0 && 'is-active']} data-rolls-item={i} style={`--roll-c:${rollColor(i)}`}>
               <div class="roll__media media">
                 <Picture src={photo(r.photo!)} formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(max-width: 959px) 100vw, 1px" alt={rollAlt[r.photo!]} loading="lazy" />
               </div>
@@ -170,7 +204,7 @@ const kitchen = [
         <ul class="fuda__list" role="list" data-fuda data-lenis-prevent>
           {menu.sections.map((s) => (
             <li>
-              <a class="fuda-tag" href={`/menu/#${s.id}`}>
+              <a class="fuda-tag" href={`/menu/#${s.id}`} style={`--tag-c:var(--${sectionColor[s.id] ?? 'salmon'})`}>
                 <span class:list={['fuda-tag__jp jp', s.jp.length > 5 && 'is-long']} aria-hidden="true" lang="ja">{s.jp}</span>
                 <span class="fuda-tag__en">{s.title}</span>
                 <span class="fuda-tag__n tnum">{items(s.id).length}</span>
@@ -193,7 +227,7 @@ const kitchen = [
       <ul class="kitchen__list" role="list">
         {kitchen.map((k, i) => (
           <li class="dish" data-reveal="up" data-delay={String(i * 0.12)}>
-            <a href={k.href} class="dish__link">
+            <a href={k.href} class="dish__link" style={`--dish-c:var(--${k.color})`}>
               <div class="dish__media media">
                 <Picture src={photo(k.img)} formats={['avif', 'webp']} widths={[480, 760, 1000]} sizes="(max-width: 899px) 100vw, 31vw" alt={k.alt} loading="lazy" />
               </div>
@@ -489,6 +523,17 @@ const kitchen = [
       linear-gradient(100deg, rgb(2 23 20 / 0.9) 8%, rgb(2 23 20 / 0.35) 55%, rgb(2 23 20 / 0.15)),
       rgb(2 23 20 / 0.2);
   }
+  /* Lantern light: warms the food in the photo. */
+  .hero__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(60% 55% at 72% 42%, rgb(255 138 91 / 0.28), transparent 70%),
+      radial-gradient(35% 40% at 92% 12%, rgb(255 207 74 / 0.18), transparent 70%);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+  }
   .hero__dark { position: absolute; inset: 0; z-index: -1; background: var(--night); pointer-events: none; }
   html:not(.js) .hero__dark { display: none; }
 
@@ -509,7 +554,16 @@ const kitchen = [
     letter-spacing: -0.03em;
     text-shadow: 0 2px 40px rgb(2 23 20 / 0.5);
   }
-  .hero__title :global(em) { font-style: italic; font-weight: 400; color: var(--gold); }
+  .hero__title :global(em) { font-style: italic; font-weight: 400; color: var(--salmon); }
+  .hero__title-wrap { position: relative; font-size: clamp(4.4rem, 1rem + 15vw, 15.5rem); }
+  .hero__sticker {
+    position: absolute;
+    z-index: 2;
+    left: 2.55em;
+    top: -0.06em;
+    width: clamp(96px, 0.78em, 176px);
+    rotate: -10deg;
+  }
   .hero__lead { max-width: 34ch; font-size: var(--step-1); line-height: 1.45; color: color-mix(in oklab, var(--rice) 88%, transparent); }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .hero__side { display: grid; justify-items: center; gap: 1.5rem; padding-bottom: 0.5rem; }
@@ -535,6 +589,11 @@ const kitchen = [
     .hero__jp { display: none; }
     .hero__bar { gap: 0.6rem 1.25rem; }
     .hero__bar a:nth-of-type(3) { display: none; }
+    /* Phones: the badge sits in the gap between "Sushi" and the seal, clear of "after five." */
+    .hero__sticker { width: 76px; left: 2.3em; top: -0.1em; }
+  }
+  @media (max-width: 359px) {
+    .hero__sticker { width: 58px; left: 2.1em; }
   }
 
   /* ------------------------------------------------------------ story */
@@ -550,14 +609,78 @@ const kitchen = [
     line-height: 1.08;
     letter-spacing: -0.01em;
   }
-  .story__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
-  .story__facts li { display: grid; gap: 0.3rem; }
-  .story__facts strong { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 0.9; color: var(--shu-ink); }
-  .story__facts span { font-size: var(--step--1); color: var(--ink-2); }
+  /* Three tiles like slices on the board: salmon, tamago, wasabi. */
+  .story__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.6rem, 1.5vw, 1rem); padding-top: 0.5rem; }
+  .story__facts li {
+    display: grid;
+    gap: 0.35rem;
+    align-content: space-between;
+    padding: clamp(0.9rem, 2vw, 1.4rem);
+    border-radius: var(--radius-lg);
+    background: var(--tile);
+    color: var(--night);
+    rotate: var(--tilt);
+    box-shadow: 0 18px 30px -20px rgb(40 20 5 / 0.6);
+    transition: rotate 700ms var(--ease-out), translate 700ms var(--ease-out);
+  }
+  .story__facts li:nth-child(1) { --tile: var(--salmon); --tilt: -2deg; }
+  .story__facts li:nth-child(2) { --tile: var(--tamago); --tilt: 1.4deg; }
+  .story__facts li:nth-child(3) { --tile: var(--wasabi); --tilt: -1deg; }
+  @media (hover: hover) { .story__facts li:hover { rotate: 0deg; translate: 0 -6px; } }
+  .story__facts strong { font-family: var(--font-display); font-size: var(--step-4); font-weight: 600; line-height: 0.9; }
+  .story__facts span { font-size: var(--step--1); font-weight: 600; line-height: 1.3; }
   .story__media { display: grid; gap: 0.8rem; }
   .story__media .media { aspect-ratio: 4 / 5; }
   .story__media :global(img) { object-position: 50% 45%; }
   .story__media figcaption { font-size: var(--step--2); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+
+  /* ------------------------------------------------------------ tape */
+  /* The band sits across the seam between the story and the rolls, tilted, a little
+     wider than the page. overflow-x: clip trims it at the page edge (so phones don't
+     zoom out) and, unlike hidden, leaves room for the tilt above and below. */
+  .tape-wrap { position: relative; z-index: 2; margin-block: -2rem; padding-block: 0.6rem; overflow-x: clip; }
+  .tape {
+    position: relative;
+    padding-block: clamp(0.85rem, 2vw, 1.3rem);
+    background: var(--salmon);
+    color: var(--night);
+    rotate: -1.6deg;
+    box-shadow: 0 16px 30px -16px rgb(0 0 0 / 0.55);
+  }
+  .tape { width: 104%; margin-left: -2%; }
+  .tape li {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 3.5vw, 3rem);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .tape li:nth-child(even) span:first-child { font-style: italic; font-weight: 500; }
+  /* A dab of roe between names, in the next colour along. */
+  .tape__dot {
+    width: 0.42em;
+    height: 0.42em;
+    border-radius: 50%;
+    background: var(--night);
+    box-shadow: inset 0 0 0 0.12em var(--dot);
+  }
+  .tape__toggle {
+    position: absolute;
+    right: calc(2% + 0.75rem);
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--night);
+    color: var(--salmon);
+  }
+  .tape__toggle[aria-pressed='true'] :global(svg) { opacity: 0.5; }
 
   /* ------------------------------------------------------------ rolls */
   .rolls__head { display: grid; gap: 1.2rem; margin-bottom: clamp(2.5rem, 6vw, 5rem); max-width: 50rem; }
@@ -565,10 +688,19 @@ const kitchen = [
   .rolls__stage { display: none; }
   .roll { display: grid; gap: 0.6rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line-light); }
   .roll__media { aspect-ratio: 16 / 10; margin-bottom: 0.75rem; }
-  .roll__num { font-size: var(--step--1); letter-spacing: 0.16em; color: var(--gold-soft); }
+  .roll__num {
+    justify-self: start;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--roll-c);
+    color: var(--night);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
   .roll__name { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 0.95; }
   .roll__desc { max-width: 38ch; color: var(--fg-2); }
-  .roll__price { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; color: var(--gold); }
+  .roll__price { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; color: var(--roll-c); }
   .rolls__more { margin-top: 3rem; }
 
   @media (min-width: 960px) {
@@ -609,8 +741,9 @@ const kitchen = [
       left: calc(-1 * clamp(1.25rem, 2.5vw, 2.5rem));
       top: 3rem;
       bottom: 3rem;
-      width: 2px;
-      background: var(--gold);
+      width: 4px;
+      border-radius: 2px;
+      background: var(--roll-c);
       transform: scaleY(0);
       transform-origin: 50% 0;
       transition: transform 700ms var(--ease-out);
@@ -675,7 +808,8 @@ const kitchen = [
     top: -2.2rem;
     width: 1px;
     height: 2.65rem;
-    background: color-mix(in oklab, var(--gold) 70%, transparent);
+    width: 2px;
+    background: var(--tag-c);
   }
   .fuda-tag::after {
     content: '';
@@ -712,11 +846,23 @@ const kitchen = [
     place-items: center;
     min-width: 1.7rem;
     height: 1.7rem;
-    border-radius: 2px;
-    background: var(--shu);
-    color: #fff;
+    border-radius: 999px;
+    background: var(--tag-c);
+    color: var(--night);
     font-size: 0.72rem;
     font-weight: 700;
+  }
+  /* A painted band of the section's colour across the foot of each tag. */
+  .fuda-tag { background-clip: padding-box; }
+  .fuda-tag__en::before {
+    content: '';
+    display: block;
+    width: 1.6rem;
+    height: 3px;
+    margin: 0 auto 0.5rem;
+    border-radius: 2px;
+    background: var(--tag-c);
+    box-shadow: 0 0 0 1px rgb(29 20 10 / 0.18);
   }
   .fuda-tag:focus-visible { outline-offset: 5px; }
 
@@ -732,10 +878,23 @@ const kitchen = [
   .dish__jp { font-size: var(--step--1); color: var(--shu-ink); }
   .dish__name { font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1; transition: color 400ms; }
   .dish__text { color: var(--ink-2); max-width: 34ch; }
-  .dish__price { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; }
+  .dish__price {
+    justify-self: start;
+    margin-top: 0.2rem;
+    padding: 0.25rem 0.8rem 0.3rem;
+    border-radius: 999px;
+    background: var(--dish-c);
+    color: var(--night);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.1;
+    transition: transform 500ms var(--ease-out);
+  }
+  @media (hover: hover) { .dish__link:hover .dish__price { transform: rotate(-4deg) scale(1.06); } }
 
   /* ------------------------------------------------------------ sake */
-  .sake { overflow: clip; }
+  .sake { overflow: clip; --accent: var(--gari); }
   .sake__ghost {
     position: absolute;
     left: -0.08em;
@@ -754,7 +913,7 @@ const kitchen = [
   .sake__list li:first-child { border-top: 1px solid var(--line-light); }
   .sake__name { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; line-height: 1.1; }
   .sake__dots { flex: 1; min-width: 1rem; border-bottom: 1px dotted color-mix(in oklab, var(--gold) 50%, transparent); translate: 0 -0.3em; }
-  .sake__price { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; color: var(--gold); }
+  .sake__price { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; color: var(--gari); }
 
   /* ------------------------------------------------------------ plan */
   .plan__grid { display: grid; gap: 4rem; }

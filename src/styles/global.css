@@ -80,6 +80,14 @@
   /* The seal (hanko) */
   --shu: #c2412a;
   --shu-ink: #a8361f; /* vermilion that passes contrast as text on washi */
+  /* From the fish counter: the colours that make you hungry. All five pass AA
+     as text on night and pine (lowest: maguro 5.9:1 on night, 4.7:1 on pine),
+     and night text passes AA on all of them. Not for text on washi. */
+  --salmon: #ff8a5b;
+  --maguro: #ff5468;
+  --tamago: #ffcf4a;
+  --wasabi: #a6d14a;
+  --gari: #ffb0b4;
   /* The O2 mark */
   --lime: #6fba03;
   --celadon: #93b8a9;
@@ -162,7 +170,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 p, h1, h2, h3, h4, li, dd, dt { overflow-wrap: break-word; }
 h1, h2, h3, h4 { font-weight: inherit; }
 ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
-::selection { background: var(--gold); color: var(--night); }
+::selection { background: var(--salmon); color: var(--night); }
 
 :focus-visible {
   outline: 2px solid var(--gold);
@@ -249,7 +257,7 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   --fg-2: color-mix(in oklab, var(--rice) 76%, transparent);
   --ctl-line: var(--line-light);
   --error: #ff9f7a;
-  --accent: var(--gold);
+  --accent: var(--salmon);
   background: var(--bg);
   color: var(--fg);
   color-scheme: dark;
@@ -310,8 +318,8 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
 .chip small { font-size: 0.72rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
 .chip strong { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; line-height: 1; }
 .chip--time > span { font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (hover: hover) { .chip:hover > span { box-shadow: inset 0 0 0 1px var(--gold); } }
-.chip > input:checked + span { background: var(--gold); color: var(--night); box-shadow: none; }
+@media (hover: hover) { .chip:hover > span { box-shadow: inset 0 0 0 1px var(--salmon); } }
+.chip > input:checked + span { background: var(--salmon); color: var(--night); box-shadow: none; }
 .chip > input:checked + span small { opacity: 0.85; }
 .chip > input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
 .chip > input:disabled + span { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
@@ -333,7 +341,7 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   transition: background-color 250ms, color 250ms, opacity 250ms;
 }
 .stepper__btn:disabled { opacity: 0.3; cursor: not-allowed; }
-@media (hover: hover) { .stepper__btn:not(:disabled):hover { background: var(--gold); color: var(--night); } }
+@media (hover: hover) { .stepper__btn:not(:disabled):hover { background: var(--salmon); color: var(--night); } }
 .stepper__input {
   width: 3ch;
   border: 0;
@@ -417,10 +425,11 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   --btn-bg: transparent;
   --btn-fg: currentColor;
   --btn-line: color-mix(in oklab, currentColor 45%, transparent);
-  --btn-fill: var(--gold);
+  --btn-fill: var(--salmon);
   --btn-fill-fg: var(--night);
 }
 :where(.theme-washi, .theme-rice) .btn--ghost { --btn-fill: var(--pine); --btn-fill-fg: var(--rice); }
+.btn--salmon { --btn-bg: var(--salmon); --btn-fg: var(--night); --btn-fill: var(--tamago); --btn-fill-fg: var(--night); }
 .btn--rice { --btn-bg: var(--rice); --btn-fg: var(--night); --btn-fill: var(--gold); --btn-fill-fg: var(--night); }
 .btn--pine { --btn-bg: var(--pine); --btn-fg: var(--rice); --btn-fill: var(--gold); --btn-fill-fg: var(--night); }
 .btn--shu { --btn-bg: var(--shu); --btn-fg: #fff; --btn-fill: var(--rice); --btn-fill-fg: var(--night); }
@@ -474,6 +483,30 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
 /* --------------------------------------------------------------- media */
 .media { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--pine-2); }
 .media img, .media video { width: 100%; height: 100%; object-fit: cover; }
+
+/* ------------------------------------------------------------ stickers */
+/* Round badge: words run round the rim (turning slowly), a maki roll in the middle. */
+.sticker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sticker-bg, var(--salmon));
+  color: var(--night);
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.6);
+}
+.sticker__ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin var(--spin-dur, 26s) linear infinite; }
+.sticker__ring text {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  fill: currentColor;
+}
+.sticker__roll { width: 50%; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.3)); }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------ marquee */
 .marquee {

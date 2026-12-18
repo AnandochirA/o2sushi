@@ -49,16 +49,16 @@ const cards = [
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: var(--gold);
+    background: var(--salmon);
     transform: scaleY(0);
     transform-origin: 50% 100%;
     transition: transform 700ms var(--ease-out);
   }
-  .order-card__top { display: flex; justify-content: space-between; align-items: center; color: var(--gold); transition: color 500ms; }
+  .order-card__top { display: flex; justify-content: space-between; align-items: center; color: var(--salmon); transition: color 500ms; }
   .order-card__jp { font-size: var(--step--1); }
   .order-card__title { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 0.95; margin-top: 1.5rem; }
   .order-card__text { color: var(--fg-2); max-width: 30ch; transition: color 500ms; }
-  .order-card__go { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; font-size: var(--step--1); font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); transition: color 500ms; }
+  .order-card__go { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; font-size: var(--step--1); font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--salmon); transition: color 500ms; }
   .order-card:focus-visible::before { transform: scaleY(1); }
   .order-card:focus-visible, .order-card:focus-visible * { color: var(--night); }
   @media (hover: hover) {
