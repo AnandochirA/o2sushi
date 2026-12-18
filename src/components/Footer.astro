@@ -25,7 +25,7 @@ const onReserve = Astro.url.pathname.startsWith('/reserve');
       <p class="site-footer__line" data-split="lines">Pull up a seat, <em>we’ll take it from here.</em></p>
       <div class="site-footer__actions" data-reveal="up" data-delay="0.2">
         {!onReserve && <Button href="/reserve/" label="Book a table" icon="arrow" />}
-        <Button href={site.links.doordash} label="Order on DoorDash" variant={onReserve ? 'gold' : 'ghost'} icon="arrow-up-right" external />
+        <Button href={site.links.doordash} label="Order on DoorDash" variant={onReserve ? 'salmon' : 'ghost'} icon="arrow-up-right" external />
       </div>
     </div>
 
@@ -53,7 +53,7 @@ const onReserve = Astro.url.pathname.startsWith('/reserve');
         <ul role="list" class="site-footer__list">
           {hours.map((h) => <li><span>{h.label}</span> <span class="tnum">{h.text}</span></li>)}
         </ul>
-        <p class="site-footer__small muted">Tables by request {bookDays}. Weekends are walk-in.</p>
+        <p class="site-footer__small muted">Tables by request {bookDays}. Weekends are <span class="nowrap">walk-in</span>.</p>
       </section>
 
       <section aria-labelledby="f-contact">

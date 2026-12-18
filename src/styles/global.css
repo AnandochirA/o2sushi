@@ -203,6 +203,9 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   white-space: nowrap; border: 0;
 }
 
+/* Phone numbers and short phrases like "walk-in" never break at a hyphen. */
+.nowrap, a.link[href^="tel:"] { white-space: nowrap; }
+
 /* ---------------------------------------------------------- typography */
 .display, .h1, .h2, .h3 {
   font-family: var(--font-display);
@@ -533,6 +536,8 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
    then sets their real starting state. A watchdog in <head> removes .js if
    the script never arrives, so nothing stays hidden. */
 html.js:not(.motion-ready) :is([data-split], [data-reveal], [data-stagger] > *) { visibility: hidden; }
+/* Below-the-fold reveals that motion.js hasn't set up yet (it does those in slices). */
+html.js :is([data-split], [data-reveal])[data-motion-pending], html.js [data-stagger][data-motion-pending] > * { visibility: hidden; }
 
 /* Page-hero lead lines rise in with CSS rather than motion.js, so they paint
    with the first frame: on a phone they're often the largest text on screen

@@ -72,38 +72,36 @@ function schedule(el, anim, start = 'top 88%') {
   return tl;
 }
 
-function initSplits() {
-  for (const el of $$('[data-split]')) {
-    const words = el.dataset.split === 'words';
-    // Headings can carry an aria-label; a plain paragraph can't, so it gets a
-    // screen-reader copy beside it and the split version is hidden instead.
-    const heading = /^H[1-6]$/.test(el.tagName);
-    if (!heading) {
-      const copy = document.createElement(el.tagName === 'P' ? 'p' : 'span');
-      copy.className = 'sr-only';
-      copy.textContent = el.textContent.replace(/\s+/g, ' ').trim();
-      el.before(copy);
-    }
-    SplitText.create(el, {
-      type: words ? 'words,lines' : 'lines',
-      mask: words ? 'words' : 'lines',
-      linesClass: 'split-line',
-      wordsClass: 'split-word',
-      autoSplit: true,
-      aria: heading ? 'auto' : 'hidden',
-      onSplit(self) {
-        el.classList.add('is-split');
-        const anim = gsap.from(words ? self.words : self.lines, {
-          yPercent: 115,
-          rotate: words ? 0 : 2.5,
-          duration: 1.3,
-          stagger: words ? 0.04 : 0.1,
-        });
-        // Returning the timeline lets SplitText carry its progress over when it re-splits on resize.
-        return schedule(el, anim);
-      },
-    });
+function splitOne(el) {
+  const words = el.dataset.split === 'words';
+  // Headings can carry an aria-label; a plain paragraph can't, so it gets a
+  // screen-reader copy beside it and the split version is hidden instead.
+  const heading = /^H[1-6]$/.test(el.tagName);
+  if (!heading) {
+    const copy = document.createElement(el.tagName === 'P' ? 'p' : 'span');
+    copy.className = 'sr-only';
+    copy.textContent = el.textContent.replace(/\s+/g, ' ').trim();
+    el.before(copy);
   }
+  SplitText.create(el, {
+    type: words ? 'words,lines' : 'lines',
+    mask: words ? 'words' : 'lines',
+    linesClass: 'split-line',
+    wordsClass: 'split-word',
+    autoSplit: true,
+    aria: heading ? 'auto' : 'hidden',
+    onSplit(self) {
+      el.classList.add('is-split');
+      const anim = gsap.from(words ? self.words : self.lines, {
+        yPercent: 115,
+        rotate: words ? 0 : 2.5,
+        duration: 1.3,
+        stagger: words ? 0.04 : 0.1,
+      });
+      // Returning the timeline lets SplitText carry its progress over when it re-splits on resize.
+      return schedule(el, anim);
+    },
+  });
 }
 
 const REVEALS = {
@@ -127,20 +125,51 @@ const REVEALS = {
   line: (el) => gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: 'expo.inOut' }),
 };
 
-function initReveals() {
-  for (const el of $$('[data-reveal]')) {
-    const make = REVEALS[el.dataset.reveal] || REVEALS.up;
-    schedule(el, make(el), 'top 90%');
-  }
-  for (const group of $$('[data-stagger]')) {
-    const anim = gsap.from([...group.children], {
-      y: 40,
-      autoAlpha: 0,
-      duration: 1.1,
-      stagger: Number(group.dataset.stagger) || 0.08,
-    });
-    schedule(group, anim);
-  }
+function revealOne(el) {
+  const make = REVEALS[el.dataset.reveal] || REVEALS.up;
+  schedule(el, make(el), 'top 90%');
+}
+
+function staggerOne(group) {
+  const anim = gsap.from([...group.children], {
+    y: 40,
+    autoAlpha: 0,
+    duration: 1.1,
+    stagger: Number(group.dataset.stagger) || 0.08,
+  });
+  schedule(group, anim);
+}
+
+// Splitting text and building reveals measures layout, which adds up on a long
+// page like the menu. Whatever is on or near the first screen (and anything the
+// hero intro plays) is set up straight away; the rest is done in small slices
+// between frames so a phone stays responsive to taps while the page loads.
+// Waiting elements carry [data-motion-pending], which keeps them hidden.
+function initRevealsAndSplits() {
+  const jobs = [
+    ...$$('[data-split]').map((el) => [el, splitOne]),
+    ...$$('[data-reveal]').map((el) => [el, revealOne]),
+    ...$$('[data-stagger]').map((el) => [el, staggerOne]),
+  ];
+  const fold = window.innerHeight * 1.3;
+  // Read every position first, before any split changes the layout.
+  const tops = jobs.map(([el]) => el.getBoundingClientRect().top);
+  const later = [];
+  jobs.forEach((job, i) => {
+    if (job[0].hasAttribute('data-immediate') || tops[i] < fold) job[1](job[0]);
+    else { job[0].setAttribute('data-motion-pending', ''); later.push(job); }
+  });
+  if (!later.length) return;
+  const slice = () => {
+    const until = performance.now() + 12;
+    while (later.length && performance.now() < until) {
+      const [el, fn] = later.shift();
+      try { fn(el); } finally { el.removeAttribute('data-motion-pending'); }
+    }
+    if (later.length) setTimeout(slice, 0);
+    else ScrollTrigger.refresh();
+  };
+  setTimeout(slice, 0);
 }
 
 /** Starts every [data-immediate] reveal inside `root`, `baseDelay` seconds from now (hero intro). */
@@ -333,8 +362,7 @@ export function initMotion() {
   initSmoothScroll();
   initHeader();
   if (!reduceMotion) {
-    initSplits();
-    initReveals();
+    initRevealsAndSplits();
     initParallax();
     initScrubWords();
     initHorizontal();

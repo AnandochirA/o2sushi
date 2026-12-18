@@ -334,7 +334,7 @@ const kitchen = [
           <OpenStatus />
         </div>
         <HoursTable />
-        <p class="muted visit__note">Tables by request {bookDays}. Saturdays and Sundays are walk-in.</p>
+        <p class="muted visit__note">Tables by request {bookDays}. Saturdays and Sundays are <span class="nowrap">walk-in</span>.</p>
       </div>
     </div>
   </section>
@@ -732,9 +732,10 @@ const kitchen = [
       color: var(--gold);
     }
     .roll__media { display: none; }
-    /* Rolls you're not reading step back a little (kept at 0.72 so every line
-       still passes 4.5:1), and a gold rule marks the one in the photo. */
-    .roll { position: relative; min-height: 58svh; align-content: center; padding-block: 3rem; opacity: 0.72; transition: opacity 600ms var(--ease-out); }
+    /* Rolls you’re not reading step back a little (kept at 0.8 so every line,
+       the red maguro price included, still passes contrast), and a gold rule
+       marks the one in the photo. */
+    .roll { position: relative; min-height: 58svh; align-content: center; padding-block: 3rem; opacity: 0.8; transition: opacity 600ms var(--ease-out); }
     .roll::before {
       content: '';
       position: absolute;
