@@ -34,7 +34,7 @@ npm run build    # output in dist/
 
 ### Look and feel
 
-- Colours and type live in `src/styles/global.css`. Night pine `#021714` / `#042e29` (from the paper menu), menu gold `#d7b45f`, washi paper `#efe7d5`, vermilion `#c2412a` for the hanko seal, and the O2 lime `#6fba03`.
+- Colours and type live in `src/styles/global.css`. Night pine `#021714` / `#042e29` (from the paper menu), menu gold `#d7b45f`, washi paper `#efe7d5`, vermilion `#c2412a` for the hanko seal, and the O2 lime `#6fba03`. On top of those sit five food colours from the fish counter: salmon `#ff8a5b` (the main call to action), maguro `#ff5468`, tamago `#ffcf4a`, wasabi `#a6d14a` and gari `#ffb0b4`. They tag menu sections, rolls and prices, and pass AA as text on night and pine (not on washi).
 - Fonts: Cormorant Garamond (headings), Inter Tight (text and buttons), Shippori Mincho (Japanese). All self-hosted, all SIL Open Font License.
 - Logo (`src/components/Logo.astro`): the O2 mark shared with O2 Eatery, with SUSHI and JAPANESE RESTAURANT as set on the printed menu. SUSHI was traced from the menu artwork.
 - Motion is driven by `data-*` attributes (`src/scripts/motion.js`) and turns off for visitors who ask for reduced motion.

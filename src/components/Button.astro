@@ -1,12 +1,13 @@
 ---
 // Square-cut button: a second colour wipes across on hover and the label rolls up.
-// Renders <a> when href is given, otherwise <button>.
+// Renders <a> when href is given, otherwise <button>. Salmon is the main call to
+// action; gold, pine, rice and shu are there for quieter spots.
 import Icon from './Icon.astro';
 
 interface Props {
   href?: string;
   label: string;
-  variant?: 'gold' | 'ghost' | 'rice' | 'pine' | 'shu';
+  variant?: 'salmon' | 'gold' | 'ghost' | 'rice' | 'pine' | 'shu';
   size?: 'sm' | 'md' | 'lg';
   icon?: 'arrow' | 'arrow-up-right' | 'phone' | 'pin' | 'calendar' | 'bag' | 'check' | 'instagram' | 'message' | null;
   magnetic?: boolean;
@@ -18,7 +19,7 @@ interface Props {
 const {
   href,
   label,
-  variant = 'gold',
+  variant = 'salmon',
   size = 'md',
   icon = 'arrow',
   magnetic = false,

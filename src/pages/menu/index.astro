@@ -18,6 +18,12 @@ const sections = menu.sections as { id: string; title: string; jp: string; photo
 const price = (p: number | number[]) => [p].flat().map((v) => (Number.isInteger(v) ? String(v) : v.toFixed(2))).join(' / ');
 const priceLabel = (p: number | number[]) =>
   Array.isArray(p) ? `$${price(p[0])} a glass, $${price(p[1])} a bottle` : `$${price(p)}`;
+// Food colours per section, matching the menu tags on the home page.
+const sectionColor: Record<string, string> = {
+  appetizers: 'wasabi', sashimi: 'maguro', combos: 'salmon', bento: 'tamago', katsu: 'tamago', donburi: 'salmon',
+  noodles: 'gari', 'special-rolls': 'salmon', 'baked-fried': 'tamago', maki: 'wasabi', drinks: 'gari', dessert: 'gari',
+};
+const colorOf = (id: string) => `var(--${sectionColor[id] ?? 'salmon'})`;
 const photoAlt: Record<string, string> = {
   tempura: 'Shrimp and vegetable tempura with dipping sauce',
   chirashi: 'Chirashi: assorted sashimi over sushi rice',
@@ -57,7 +63,7 @@ const photoAlt: Record<string, string> = {
       <ul role="list" class="mtabs__list" data-tabs-scroller>
         {sections.map((s) => (
           <li>
-            <a class="mtabs__link" href={`#${s.id}`} data-tab={s.id}>
+            <a class="mtabs__link" href={`#${s.id}`} data-tab={s.id} style={`--tab-c:${colorOf(s.id)}`}>
               <span class="jp" aria-hidden="true" lang="ja">{s.jp}</span>
               <span>{s.title}</span>
             </a>
@@ -71,7 +77,7 @@ const photoAlt: Record<string, string> = {
     {sections.map((s, si) => {
       const withPhotos = s.groups.flatMap((g) => g.items).filter((i) => i.photo);
       return (
-        <section class="msec" id={s.id} aria-labelledby={`${s.id}-title`} data-msec>
+        <section class="msec" id={s.id} aria-labelledby={`${s.id}-title`} data-msec style={`--sec-c:${colorOf(s.id)}`}>
           <div class="container msec__grid">
             <header class="msec__head">
               <span class="msec__num tnum" aria-hidden="true">{String(si + 1).padStart(2, '0')}</span>
@@ -249,10 +255,10 @@ const photoAlt: Record<string, string> = {
     white-space: nowrap;
     transition: background-color 300ms, color 300ms;
   }
-  .mtabs__link .jp { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: none; color: var(--gold); transition: color 300ms; }
-  .mtabs__link.is-active { background: var(--gold); color: var(--night); }
+  .mtabs__link .jp { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: none; color: var(--tab-c, var(--gold)); transition: color 300ms; }
+  .mtabs__link.is-active { background: var(--tab-c, var(--gold)); color: var(--night); }
   .mtabs__link.is-active .jp { color: var(--night); }
-  @media (hover: hover) { .mtabs__link:not(.is-active):hover { background: color-mix(in oklab, var(--gold) 14%, transparent); } }
+  @media (hover: hover) { .mtabs__link:not(.is-active):hover { background: color-mix(in oklab, var(--tab-c, var(--gold)) 16%, transparent); } }
 
   /* ----------------------------------------------------------- sections */
   .mbody { padding-bottom: var(--section); }
@@ -266,14 +272,14 @@ const photoAlt: Record<string, string> = {
     .msec__head { position: sticky; top: calc(var(--header-h) + 6.5rem); }
   }
   .msec__head { display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
-  .msec__num { font-size: var(--step--2); letter-spacing: 0.2em; color: var(--gold-deep); font-weight: 650; }
+  .msec__num { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--sec-c, var(--gold)); color: var(--night); font-size: var(--step--2); letter-spacing: 0.16em; font-weight: 700; }
   .msec__jp { font-size: var(--step-1); color: var(--shu-ink); }
   .msec__title { font-family: var(--font-display); font-weight: 500; font-size: var(--step-4); line-height: 0.95; letter-spacing: -0.015em; }
   .msec__photo { width: 100%; aspect-ratio: 4 / 3; margin-top: 1rem; }
   @media (max-width: 959px) { .msec__photo { aspect-ratio: 16 / 9; } }
 
   .msec__groups { position: relative; display: grid; gap: 3rem; }
-  .mgroup__head { display: grid; gap: 0.3rem; margin-bottom: 0.5rem; }
+  .mgroup__head { display: grid; gap: 0.3rem; margin-bottom: 0.5rem; padding-bottom: 0.6rem; border-bottom: 3px solid var(--sec-c, var(--line)); }
   .mgroup__title { display: flex; align-items: baseline; gap: 0.75rem; font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; }
   .mgroup__title .jp { font-size: 0.6em; color: var(--shu-ink); }
   .mgroup__note { font-size: var(--step--1); color: var(--ink-2); font-style: italic; }
@@ -292,6 +298,7 @@ const photoAlt: Record<string, string> = {
     height: 0.42em;
     margin-left: 0.45em;
     background: var(--shu);
+    box-shadow: 0 0 0 1px rgb(13 32 28 / 0.25);
     rotate: 45deg;
     vertical-align: 0.18em;
   }
