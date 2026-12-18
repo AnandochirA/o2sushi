@@ -1,18 +1,18 @@
-# O2 Eatery website
+# O2 Sushi website
 
-Static site built with Astro, GSAP and Lenis. One small serverless function texts table requests to the owner's phone (through Plivo).
+Static site for O2 Sushi, 977 San Pablo Ave, Albany. Built with Astro, GSAP and Lenis, on the same building blocks as the O2 Eatery site, with its own evening, Japanese-restaurant look. One small serverless function texts table requests to the owner's phone (through Plivo).
 
 | Page | What it does |
 |---|---|
-| `/` | Home: intro, hero plates, story, favorites, menu preview, guest reviews, order, quick booking, O2 Sushi, visit |
-| `/menu/` | Full menu from `src/data/menu.json`, sticky section tabs, dish photos on hover |
-| `/reserve/` | Weekday table requests → SMS to the owner. Works without JavaScript too |
-| `/order/` | SpotOn pickup and DoorDash delivery |
-| `/visit/` | Address, live open/closed status, hours, questions, O2 Sushi |
-| `/contact/` | No form: sends people to an Instagram (and Facebook, once added) message, plus phone, booking and ordering shortcuts |
+| `/` | Home: noren-curtain intro, hero, the family story, signature rolls, hanging menu tags, kitchen dishes, sake, quick booking and ordering, guest reviews (once there are real ones), visit, O2 Eatery |
+| `/menu/` | Full menu from `src/data/menu.json`, sticky section tabs, dish photos on hover (thumbnails on phones) |
+| `/reserve/` | Table requests for Wednesday to Friday → SMS to the owner. Saturdays and Sundays are walk-in. Works without JavaScript too |
+| `/order/` | DoorDash delivery and pickup |
+| `/visit/` | Address, map links, live open/closed status, hours, good-to-know notes |
+| `/contact/` | No form: an Instagram message (and Facebook, once added), the phone, and booking |
 | `/privacy/` | Privacy and accessibility statement |
 
-Old addresses (`/lunch-menu`, `/dinner-menu`, `/about`, `/reservations`) redirect to the new pages (`public/_redirects`). `/contact/` is a real page again.
+`/reservations`, `/book` and `/hours` redirect to the right pages (`vercel.json`).
 
 ## Run it
 
@@ -25,52 +25,59 @@ npm run build    # output in dist/
 
 ## Change the content
 
-- **`src/data/site.json`**: hours, special closures, phone, links (SpotOn, DoorDash, Instagram and its message link, Facebook, Google reviews), reservation rules (which days, party size, time slots), the O2 Sushi block, and an optional announcement. The "Open now" pill, schema.org data, booking times and FAQ answers all read from here.
-- **`src/data/reviews.json`**: guest reviews shown on the home page. Each one is `name`, `quote`, `source`. The section hides itself if there are fewer than 3. Only use real reviews, word for word, with permission.
-- **Facebook**: put the page address in `links.facebook` (and the Messenger link, `https://m.me/<page>`, in `links.facebookMessage`). The Facebook card on the Contact page, the footer link and the schema.org `sameAs` entry appear on their own once it's set.
-- **Google reviews**: `links.googleReviews` is where "See us on Google" goes (falls back to the map link). Set `links.googleWriteReview` to also show a "Leave a review" button.
-- **`src/data/menu.json`**: the menu. A dish can point at a photo (`"photo": "latte"`, from `src/assets/photos/`) or a round plate cut-out (`"plate": "benny"`, from `src/assets/plates/`).
+- **`src/data/site.json`**: address, hours, phone, links (DoorDash, Instagram and its message link, Facebook, maps, Google reviews), reservation rules (which days, party size, time slots, notice), and the O2 Eatery block. The "Open now" pill, schema.org data, booking times and the day ranges written across the site ("Wednesday to Sunday", "Wednesday to Friday") all read from here.
+- **`src/data/menu.json`**: the menu, typed from the printed menu (December 2026). A dish can point at a photo (`"photo": "rainbow"`, from `src/assets/photos/`). Drinks with two prices are glass / bottle: `"price": [13, 45]`.
+- **`src/data/reviews.json`**: guest reviews for the home page, each `name`, `quote`, `source`. The section hides itself with fewer than 3. Only real reviews, word for word, with permission. It is empty for now.
+- **Facebook**: put the page address in `links.facebook` and the Messenger link (`https://m.me/<page>`) in `links.facebookMessage`. The Contact card, footer link and schema.org entry appear on their own.
+- **Google reviews**: `links.googleReviews` (the place link) and `links.googleWriteReview`.
+- **Japanese text**: the Japanese labels use a cut-down copy of Shippori Mincho that holds only the characters the site uses. After adding or changing any Japanese text, run `node scripts/subset-jp.mjs` (it needs internet access) and commit the new `public/fonts/jp*.woff2`. Visitors never contact Google: the files are served from this site.
 
-The menu is a **draft** typed from the menu image on the current site (October 2025). Replace it with the food and drink PDFs.
+### Look and feel
 
-## Deploy (Cloudflare Pages)
+- Colours and type live in `src/styles/global.css`. Night pine `#021714` / `#042e29` (from the paper menu), menu gold `#d7b45f`, washi paper `#efe7d5`, vermilion `#c2412a` for the hanko seal, and the O2 lime `#6fba03`.
+- Fonts: Cormorant Garamond (headings), Inter Tight (text and buttons), Shippori Mincho (Japanese). All self-hosted, all SIL Open Font License.
+- Logo (`src/components/Logo.astro`): the O2 mark shared with O2 Eatery, with SUSHI and JAPANESE RESTAURANT as set on the printed menu. SUSHI was traced from the menu artwork.
+- Motion is driven by `data-*` attributes (`src/scripts/motion.js`) and turns off for visitors who ask for reduced motion.
 
-1. Push this folder to a Git repository and create a Cloudflare Pages project from it.
-2. Build command `npm run build`, output directory `dist`. Cloudflare picks up `functions/` automatically (that's `/api/reserve`).
-3. Add the environment variables below, then point `o2eatery.com` at the project.
+### Photos
 
-Cloudflare Pages' free plan allows commercial sites. To test the function locally: `npm run build && npx wrangler pages dev dist`.
+The dish photos are the owner's DoorDash listing shots, colour-graded for the site with `scripts/grade-photo.py` (white balance, gentle contrast, vibrance, vignette, sharpening):
+
+```bash
+pip install pillow numpy
+python3 scripts/grade-photo.py original.jpg src/assets/photos/name.jpg
+```
+
+They still carry DoorDash's logo in a corner. If the owner can get the originals without it, grade those and drop them in under the same names.
 
 ## Deploy (Vercel)
 
-Vercel works too, with no extra setup in the dashboard:
+1. In Vercel, **Add New → Project**, import `AnandochirA/o2sushi`. The framework (Astro), build command and output folder come from `vercel.json`; nothing to change.
+2. Add the environment variables from the next section under **Settings → Environment Variables**, then redeploy.
+3. Add the domain under **Settings → Domains**, and set **`SITE_URL`** to it (for example `https://o2sushi.com`). Canonical links, the sitemap, `robots.txt` and the share image all use it. Without it the site falls back to the Vercel production address.
 
-- `vercel.json` sets the build (`npm run build` → `dist/`), the old-site redirects and the response headers (the Vercel copies of `public/_redirects` and `public/_headers`, which only Cloudflare reads; change both if you change one). It also sends `noindex` on `*.vercel.app` addresses so the preview doesn't compete with the real site in Google.
-- `api/reserve.js` is the reservation function on Vercel (Edge runtime). It uses the same code and the same environment variables as the Cloudflare one (see the next section): add them under Settings → Environment Variables, then redeploy.
+Every push to `main` then deploys. `vercel.json` also sets the security and cache headers, and sends `noindex` on every `*.vercel.app` address so the preview copy stays out of Google.
 
-```bash
-npx vercel deploy --prod
-```
+`api/reserve.js` is the reservation function (Node.js runtime). The code behind it is `src/lib/reserve-handler.js`, which doesn't depend on Vercel.
 
 ## Table requests by text (SMS)
 
 When a guest sends a request, the owner gets a text like this:
 
 ```
-O2 Eatery: new table request
-Fri Dec 18, 10:30 AM - party of 4
+O2 Sushi: new table request
+Fri Dec 18, 6:30 PM - party of 4
 Jane Doe
 (510) 555-0123
-Note: high chair please
+Note: window seat please
 Text the guest to confirm.
 ```
 
-She replies to the guest from her own phone to confirm. The guest sees "Request sent" only if at least one text actually went out. Otherwise they're asked to call.
+The owner replies to the guest from their own phone to confirm. The guest sees "Request sent" only if at least one text actually went out. Otherwise they're asked to call.
 
-Texts go through **Plivo** (or Twilio, if that's ever set up instead; Plivo wins if both are). Setup:
+The form offers Wednesday, Thursday and Friday only (`reservations.days`), seatings every 15 minutes from 5:00 to 8:15 PM, up to 60 days ahead and at least an hour ahead. Parties of 9 or more are asked to call.
 
-1. In the [Plivo console](https://console.plivo.com), get a phone number that can send SMS. US texting needs carrier registration, whichever provider you use: verify a **toll-free number** (simplest for one business) or register for **A2P 10DLC**. Allow a few days for approval. A Plivo trial account can only text numbers you've verified in the console.
-2. In the hosting project settings (Vercel: Settings → Environment Variables; Cloudflare Pages: Settings → Variables, encrypted), add these, then redeploy:
+Texts go through **Plivo** (or Twilio, if that's ever set up instead; Plivo wins if both are). O2 Eatery's Plivo account and number can be reused: the text starts with "O2 Sushi:" so the owner can tell them apart.
 
 | Variable | Value |
 |---|---|
@@ -78,21 +85,24 @@ Texts go through **Plivo** (or Twilio, if that's ever set up instead; Plivo wins
 | `PLIVO_AUTH_TOKEN` | Auth Token from the same page |
 | `PLIVO_FROM` | the Plivo number, e.g. `+15105550000` (or set `PLIVO_POWERPACK_UUID` instead to send from a Powerpack) |
 | `OWNER_PHONES` | who gets the texts, comma-separated: `+15105551234,+15105555678` |
+| `SITE_URL` | the public address, e.g. `https://o2sushi.com` |
 | `SMS_DRY_RUN` | optional: `1` logs the text instead of sending it (for testing) |
 | `TURNSTILE_SECRET_KEY` | optional bot check; also put the site key in `site.json` → `reservations.turnstileSiteKey` |
 
-Using Twilio instead: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`) in place of the `PLIVO_*` variables.
+US texting needs carrier registration with any provider (a verified toll-free number, or A2P 10DLC). A Plivo trial account can only text numbers verified in its console. Using Twilio instead: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`) in place of the `PLIVO_*` variables.
 
-The form is already protected by a hidden honeypot field, a minimum fill time, and a same-origin check. Turnstile is only needed if spam gets through.
+The form is already protected by a hidden honeypot field, a minimum fill time and a same-origin check. Turnstile is only needed if spam gets through.
 
 ## Check before launch
 
-- [ ] DoorDash link (`links.doordash`): now DoorDash's "O2 Eatery - Berkeley" store (1746 Solano Ave). The first link pointed at a different restaurant (O2 Valley). Click it once to confirm.
-- [ ] Reservation rules: party limit 12, 15-minute slots, last seating 45 min before close, at least 60 min notice.
-- [ ] Reviews in `src/data/reviews.json`, copied from the current site. Becca S. reads like a real guest; **Sarah K. and Mike T. read like website-builder sample text**. Confirm with the owner or replace them with real ones.
-- [ ] Facebook page address (`links.facebook`, `links.facebookMessage`): none could be found, so Facebook is hidden for now.
-- [ ] Google review links (`links.googleReviews`, `links.googleWriteReview`).
-- [ ] Photo labelled as a croffle in `src/assets/plates/croffle.png` (it isn't named in the UI).
+- [ ] Domain: decide it, add it in Vercel and set `SITE_URL`. Then point the O2 Eatery site's O2 Sushi links at it (`sister.url` in its `site.json`).
+- [ ] DoorDash (`links.doordash`): store 52541183, from the link the owner's side gave. Search lists it as "O2 Sushi, Albany", but it couldn't be opened from the build machine. Click it once, and the pickup link too.
+- [ ] Instagram (`links.instagram`, `links.instagramMessage`): `@o2.sushi` is printed on the paper menu but couldn't be opened from here. Click it once.
+- [x] Phone 510-918-1676: the same number as O2 Eatery, confirmed by the owner's side.
+- [ ] Facebook page (`links.facebook`, `links.facebookMessage`): none found, so Facebook is hidden for now.
+- [ ] Google listing: the address was Sumo Sushi before, and some map apps may still show that name. Once Google shows O2 Sushi, add `links.googleReviews` and `links.googleWriteReview`, and update Google Business Profile and Yelp.
+- [ ] Reservation rules: party limit 8, 15-minute slots, last seating 45 minutes before close, at least 60 minutes' notice. Sensible defaults, not yet confirmed by the owner.
+- [ ] Menu: the **O2 Special Roll** has no description (the printed menu repeats the Dragon roll's). Beer is printed "6 | 9" under a glass | bottle heading, and sake has no pour sizes.
+- [ ] Reviews: none yet. Yelp has some, but they couldn't be read from here; add at least 3 real quotes, word for word, to show the section.
+- [ ] Photos: they carry DoorDash's logo. Confirm the owner may use DoorDash's shoot photos on their own site, or get the originals.
 - [ ] Map pin coordinates (`geo` in `site.json`, empty for now; maps use the address).
-- [ ] Menu replaced from the PDFs.
-- [ ] Some directory listings show the restaurant as "temporarily closed"; update those profiles (Google Business Profile, Yelp) when the site goes live.
