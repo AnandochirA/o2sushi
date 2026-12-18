@@ -150,7 +150,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  padding-bottom: var(--actionbar-h);
   overflow-x: clip;
 }
 img, video, svg { display: block; max-width: 100%; }
@@ -501,6 +500,13 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
    then sets their real starting state. A watchdog in <head> removes .js if
    the script never arrives, so nothing stays hidden. */
 html.js:not(.motion-ready) :is([data-split], [data-reveal], [data-stagger] > *) { visibility: hidden; }
+
+/* Page-hero lead lines rise in with CSS rather than motion.js, so they paint
+   with the first frame: on a phone they're often the largest text on screen
+   (the LCP element) and shouldn't wait for the script. */
+.rise-in { animation: rise-in 1s var(--ease-out) 0.3s both; }
+@keyframes rise-in { from { opacity: 0.01; translate: 0 0.9rem; } }
+@media (prefers-reduced-motion: reduce) { .rise-in { animation: none; } }
 
 /* -------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {

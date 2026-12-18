@@ -22,7 +22,7 @@ const { kicker, title, lead, jp, photo, photoAlt = '', photoPosition = '50% 50%'
     <div class="phero__text">
       <p class="kicker" data-reveal="up" data-immediate>{kicker}</p>
       <h1 id={id} class="phero__title" data-split="lines" data-immediate set:html={title} />
-      {lead && <p class="lead" data-reveal="up" data-delay="0.25" data-immediate>{lead}</p>}
+      {lead && <p class="lead rise-in">{lead}</p>}
       {Astro.slots.has('default') && (
         <div class="phero__actions" data-reveal="up" data-delay="0.35" data-immediate><slot /></div>
       )}

@@ -59,7 +59,7 @@ const kitchen = [
         src={photo('spread')}
         formats={['avif', 'webp']}
         widths={[640, 960, 1400, 2000]}
-        sizes="100vw"
+        sizes="(orientation: portrait) 170vh, 100vw"
         alt="Special rolls, ramen and tempura from O2 Sushi laid out on a wooden table"
         loading="eager"
         fetchpriority="high"
@@ -131,7 +131,7 @@ const kitchen = [
         <div class="rolls__stage" aria-hidden="true" data-rolls-stage>
           {signature.map((r, i) => (
             <div class:list={['rolls__frame', i === 0 && 'is-active']} data-rolls-frame={i}>
-              <Picture src={photo(r.photo!)} formats={['avif', 'webp']} widths={[700, 1100, 1500]} sizes="48vw" alt="" loading="lazy" />
+              <Picture src={photo(r.photo!)} formats={['avif', 'webp']} widths={[700, 1100, 1500]} sizes="(min-width: 960px) 70vw, 1px" alt="" loading="lazy" />
             </div>
           ))}
           <p class="rolls__count tnum"><span data-rolls-index>01</span> / {String(signature.length).padStart(2, '0')}</p>
@@ -171,7 +171,7 @@ const kitchen = [
           {menu.sections.map((s) => (
             <li>
               <a class="fuda-tag" href={`/menu/#${s.id}`}>
-                <span class="fuda-tag__jp jp" aria-hidden="true" lang="ja">{s.jp}</span>
+                <span class:list={['fuda-tag__jp jp', s.jp.length > 5 && 'is-long']} aria-hidden="true" lang="ja">{s.jp}</span>
                 <span class="fuda-tag__en">{s.title}</span>
                 <span class="fuda-tag__n tnum">{items(s.id).length}</span>
               </a>
@@ -241,7 +241,7 @@ const kitchen = [
       <div class="plan__grid">
         <div class="plan__book">
           <p class="kicker" data-reveal="up">Book a table <span class="jp" aria-hidden="true" lang="ja">ご予約</span></p>
-          <p class="plan__title h2" data-split="lines">{bookDays.replace(' to ', '–')}, <em>by request.</em></p>
+          <h3 class="plan__title h2" data-split="lines">{bookDays.replace(' to ', '–')}, <em>by request.</em></h3>
           <p class="muted" data-reveal="up" data-delay="0.1">
             Pick a day and we’ll text you to confirm. Seating from {formatTime(seatings[0])} to {formatTime(seatings[seatings.length - 1])}. {site.reservations.walkInNote}
           </p>
@@ -270,7 +270,7 @@ const kitchen = [
 
         <div class="plan__order">
           <p class="kicker" data-reveal="up">Order <span class="jp" aria-hidden="true" lang="ja">ご注文</span></p>
-          <p class="plan__title h2" data-split="lines">Sushi <em>at home.</em></p>
+          <h3 class="plan__title h2" data-split="lines">Sushi <em>at home.</em></h3>
           <p class="muted" data-reveal="up" data-delay="0.1">Delivery or pickup through DoorDash, during opening hours.</p>
           <OrderCards compact />
         </div>
@@ -285,7 +285,7 @@ const kitchen = [
     <div class="container visit__grid">
       <div class="visit__where">
         <p class="kicker" data-reveal="up">Find us <span class="jp" aria-hidden="true" lang="ja">アクセス</span></p>
-        <h2 id="visit-title" class="visit__address" data-split="lines">{site.address.street}<br /><em>{site.address.city}, {site.address.region} {site.address.postalCode}</em></h2>
+        <h2 id="visit-title" class="visit__address" data-split="lines"><span class="visit__street">{site.address.street}</span> <em>{site.address.city}, {site.address.region} {site.address.postalCode}</em></h2>
         <div class="visit__actions" data-reveal="up" data-delay="0.15">
           <Button href={site.links.googleMaps} label="Google Maps" variant="pine" icon="arrow-up-right" external />
           <Button href={site.links.appleMaps} label="Apple Maps" variant="ghost" icon="arrow-up-right" external />
@@ -389,11 +389,18 @@ const kitchen = [
       gsap.fromTo(frame, { clipPath: fromLeft ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut', overwrite: true });
       gsap.fromTo(frame.querySelector('img'), { scale: 1.15 }, { scale: 1, duration: 1.6, ease: 'expo.out', overwrite: true });
     };
+    // The active roll is the last one whose top has passed 55% of the screen.
+    // Worked out from positions on every update, so a fast fling or a jump
+    // (keyboard End, a link) still lands on the right photo.
+    const pick = () => {
+      const line = window.innerHeight * 0.55;
+      let idx = 0;
+      itemsEl.forEach((el, k) => { if (el.getBoundingClientRect().top <= line) idx = k; });
+      show(idx);
+    };
     const mm = gsap.matchMedia();
     mm.add('(min-width: 960px)', () => {
-      itemsEl.forEach((el, i) => {
-        ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && show(i) });
-      });
+      ScrollTrigger.create({ trigger: itemsEl[0].parentElement, start: 'top bottom', end: 'bottom top', onUpdate: pick, onRefresh: pick });
     });
   }
 
@@ -522,7 +529,10 @@ const kitchen = [
   .hero__bar :global(svg) { color: var(--gold); }
   @media (max-width: 699px) {
     .hero__inner { grid-template-columns: 1fr; }
-    .hero__side { position: absolute; right: var(--gutter); top: calc(var(--header-h) + 1.5rem); }
+    /* Phones: just the seal, tucked beside the short first line of the title. */
+    .hero__content, .hero__side { grid-area: 1 / 1; }
+    .hero__side { justify-self: end; align-self: start; margin-top: 3.4rem; padding: 0; }
+    .hero__jp { display: none; }
     .hero__bar { gap: 0.6rem 1.25rem; }
     .hero__bar a:nth-of-type(3) { display: none; }
   }
@@ -555,7 +565,7 @@ const kitchen = [
   .rolls__stage { display: none; }
   .roll { display: grid; gap: 0.6rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line-light); }
   .roll__media { aspect-ratio: 16 / 10; margin-bottom: 0.75rem; }
-  .roll__num { font-size: var(--step--1); letter-spacing: 0.16em; color: var(--gold); }
+  .roll__num { font-size: var(--step--1); letter-spacing: 0.16em; color: var(--gold-soft); }
   .roll__name { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 0.95; }
   .roll__desc { max-width: 38ch; color: var(--fg-2); }
   .roll__price { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; color: var(--gold); }
@@ -590,8 +600,23 @@ const kitchen = [
       color: var(--gold);
     }
     .roll__media { display: none; }
-    .roll { min-height: 58svh; align-content: center; padding-block: 3rem; opacity: 0.35; transition: opacity 600ms var(--ease-out); }
+    /* Rolls you're not reading step back a little (kept at 0.72 so every line
+       still passes 4.5:1), and a gold rule marks the one in the photo. */
+    .roll { position: relative; min-height: 58svh; align-content: center; padding-block: 3rem; opacity: 0.72; transition: opacity 600ms var(--ease-out); }
+    .roll::before {
+      content: '';
+      position: absolute;
+      left: calc(-1 * clamp(1.25rem, 2.5vw, 2.5rem));
+      top: 3rem;
+      bottom: 3rem;
+      width: 2px;
+      background: var(--gold);
+      transform: scaleY(0);
+      transform-origin: 50% 0;
+      transition: transform 700ms var(--ease-out);
+    }
     .roll.is-active { opacity: 1; }
+    .roll.is-active::before { transform: scaleY(1); }
     .roll:last-child { border-bottom: 0; }
     html:not(.js) .roll { opacity: 1; }
   }
@@ -673,6 +698,7 @@ const kitchen = [
     line-height: 1;
     align-self: start;
   }
+  .fuda-tag__jp.is-long { font-size: clamp(0.95rem, 1.2vw, 1.15rem); letter-spacing: 0.04em; }
   .fuda-tag__en {
     font-size: 0.68rem;
     font-weight: 700;
@@ -755,10 +781,12 @@ const kitchen = [
 
   /* ------------------------------------------------------------ visit */
   .visit__grid { display: grid; gap: 3.5rem; }
-  @media (min-width: 960px) { .visit__grid { grid-template-columns: 1.2fr 1fr; gap: 6rem; align-items: end; } }
+  @media (min-width: 960px) { .visit__grid { grid-template-columns: 1.3fr 1fr; gap: clamp(3rem, 5vw, 6rem); align-items: end; } }
   .visit__where { display: grid; gap: 1.6rem; justify-items: start; }
-  .visit__address { font-family: var(--font-display); font-weight: 500; font-size: var(--step-5); line-height: 0.92; letter-spacing: -0.02em; }
+  .visit__address { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.5rem, 1.2rem + 4.3vw, 5.6rem); line-height: 1.02; letter-spacing: -0.02em; }
+  .visit__address :global(.visit__street), .visit__address :global(em) { display: block; }
   .visit__address :global(em) { font-style: italic; font-weight: 400; color: var(--shu-ink); }
+  @media (min-width: 960px) { .visit__address :global(.visit__street), .visit__address :global(em) { white-space: nowrap; } }
   .visit__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .visit__phone { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
   .visit__phone :global(svg) { color: var(--shu-ink); }

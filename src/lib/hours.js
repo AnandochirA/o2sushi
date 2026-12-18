@@ -219,7 +219,8 @@ export { DAY_SHORT, DAY_LONG };
 /** "Wednesday to Friday" for a run of three or more days, else "Monday, Wednesday". */
 export function dayRangeText(keys, sep = ' to ') {
   const idx = keys.map((k) => DAY_KEYS.indexOf(k));
-  const contiguous = idx.every((d, i) => i === 0 || d === idx[i - 1] + 1);
+  // Runs may wrap past the end of the week (Wednesday to Sunday when Sunday is day 0).
+  const contiguous = idx.every((d, i) => i === 0 || d === (idx[i - 1] + 1) % 7);
   return contiguous && idx.length > 2
     ? `${DAY_LONG[idx[0]]}${sep}${DAY_LONG[idx[idx.length - 1]]}`
     : idx.map((d) => DAY_LONG[d]).join(idx.length === 2 ? ' and ' : ', ');

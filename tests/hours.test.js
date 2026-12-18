@@ -117,4 +117,5 @@ test('day range text', () => {
   assert.equal(dayRangeText(['wed', 'thu', 'fri']), 'Wednesday to Friday');
   assert.equal(dayRangeText(['sat', 'sun']), 'Saturday and Sunday');
   assert.equal(dayRangeText(['mon', 'wed', 'fri']), 'Monday, Wednesday, Friday');
+  assert.equal(dayRangeText(['wed', 'thu', 'fri', 'sat', 'sun']), 'Wednesday to Sunday');
 });

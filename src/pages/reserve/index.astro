@@ -42,13 +42,13 @@ const errors = {
 >
   <section class="rsv theme-pine" aria-labelledby="rsv-title">
     <div class="waves" aria-hidden="true"></div>
-    <span class="rsv__jp jp vtext" aria-hidden="true" lang="ja">ご予約</span>
 
     <div class="container rsv__inner">
       <div class="rsv__intro">
+        <span class="rsv__jp jp vtext" aria-hidden="true" lang="ja">ご予約</span>
         <p class="kicker" data-reveal="up" data-immediate>Reservations</p>
         <h1 id="rsv-title" class="rsv__title" data-split="lines" data-immediate>Book<br /><em>a table.</em></h1>
-        <p class="lead" data-reveal="up" data-delay="0.25" data-immediate>
+        <p class="lead rise-in">
           Tables can be requested {dayRange}, {firstSeating} to {lastSeating}. Send a request and we’ll text you to confirm.
         </p>
 
@@ -604,7 +604,9 @@ const errors = {
   .rsv__notes :global(svg) { flex: none; margin-top: 0.15em; color: var(--gold); }
 
   .rsv .waves { opacity: 0.045; }
-  .rsv__jp { position: absolute; right: var(--gutter); top: calc(var(--header-h) + 2rem); font-size: var(--step-1); color: var(--gold); }
+  .rsv__intro { position: relative; }
+  /* Sits in the empty space to the right of the short title, clear of the form card. */
+  .rsv__jp { position: absolute; right: 0; top: 0; font-size: var(--step-1); color: var(--gold); }
   @media (max-width: 999px) { .rsv__jp { display: none; } }
 
   /* ------------------------------------------------------------- card */

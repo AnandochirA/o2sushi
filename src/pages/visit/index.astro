@@ -13,6 +13,8 @@ import { dayRangeText, formatTime } from '../../lib/hours.js';
 const a = site.address;
 const bookDays = dayRangeText(site.reservations.days);
 const slot = site.hours.weekly.wed[0];
+const weekly = site.hours.weekly as Record<string, unknown[]>;
+const openRange = dayRangeText(['wed', 'thu', 'fri', 'sat', 'sun', 'mon', 'tue'].filter((k) => weekly[k].length));
 const notes = [
   { icon: 'calendar' as const, title: 'Tables', text: `By request ${bookDays}: book online and we text you to confirm. Saturdays and Sundays are walk-in.`, href: '/reserve/', cta: 'Book a table' },
   { icon: 'bag' as const, title: 'Takeout', text: 'Delivery and pickup through DoorDash.', href: '/order/', cta: 'Order online' },
@@ -21,14 +23,14 @@ const notes = [
 ---
 <Base
   title="Hours & directions"
-  description={`${site.name} is at ${a.street}, ${a.city}, CA ${a.postalCode}. Dinner Wednesday to Sunday, ${formatTime(slot.open)} to ${formatTime(slot.close)}.`}
+  description={`${site.name} is at ${a.street}, ${a.city}, CA ${a.postalCode}. Dinner ${openRange}, ${formatTime(slot.open)} to ${formatTime(slot.close)}.`}
   bodyClass="page-visit"
   schema={[breadcrumbSchema(site, [{ name: 'Home', path: '/' }, { name: 'Visit', path: '/visit/' }])]}
 >
   <PageHero
     kicker="Visit"
-    title={`${a.street.replace(' Ave', '')}<br /><em>Avenue.</em>`}
-    lead={`In ${a.city}, California. Dinner Wednesday to Sunday, ${formatTime(slot.open)} to ${formatTime(slot.close)}.`}
+    title={`Find us<br /><em>in ${a.city}.</em>`}
+    lead={`${a.street}, ${a.city}, ${a.region} ${a.postalCode}. Dinner ${openRange}, ${formatTime(slot.open)} to ${formatTime(slot.close)}.`}
     jp="アクセス"
     photo="eel-roll"
     photoAlt="A sushi roll topped with grilled eel on a long green ceramic plate"

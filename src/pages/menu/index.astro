@@ -218,9 +218,8 @@ const photoAlt: Record<string, string> = {
     position: sticky;
     top: 0;
     z-index: 60;
-    background: color-mix(in oklab, var(--night) 92%, transparent);
+    background: color-mix(in oklab, var(--night) 97%, transparent);
     backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 1px 0 var(--line-gold);
     color: var(--rice);
     transition: top 700ms var(--ease-out);
@@ -330,4 +329,9 @@ const photoAlt: Record<string, string> = {
   .mfoot__allergy { display: flex; gap: 0.75rem; align-items: flex-start; max-width: 60ch; }
   .mfoot__allergy :global(svg) { flex: none; color: var(--shu-ink); margin-top: 0.15em; }
   .mfoot__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  /* Older Safari only knows the prefixed blur. Kept in its own block so the CSS
+     minifier doesn't fold it into (and drop) the standard property above. */
+  @supports (-webkit-backdrop-filter: none) and (not (backdrop-filter: none)) {
+    .mtabs { -webkit-backdrop-filter: blur(12px); }
+  }
 </style>

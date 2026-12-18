@@ -7,13 +7,13 @@ import { photo } from '../lib/images';
 <Base title="Page not found" noindex>
   <section class="nf theme-night" aria-labelledby="nf-title">
     <div class="nf__media" aria-hidden="true">
-      <Picture src={photo('special-roll')} formats={['avif', 'webp']} widths={[640, 1200]} sizes="100vw" alt="" loading="eager" />
+      <Picture src={photo('special-roll')} formats={['avif', 'webp']} widths={[640, 1200, 2000]} sizes="(orientation: portrait) 170vh, 100vw" alt="" loading="eager" />
     </div>
     <span class="nf__jp jp" aria-hidden="true" lang="ja">迷子</span>
     <div class="container nf__inner">
       <p class="kicker" data-reveal="up" data-immediate>Error 404</p>
       <h1 id="nf-title" class="nf__title" data-split="lines" data-immediate>This page slipped<br /><em>off the plate.</em></h1>
-      <p class="lead" data-reveal="up" data-delay="0.25" data-immediate>It isn’t here any more, or never was. Everything else is one tap away.</p>
+      <p class="lead rise-in">It isn’t here any more, or never was. Everything else is one tap away.</p>
       <div class="nf__actions" data-reveal="up" data-delay="0.35" data-immediate>
         <Button href="/" label="Back home" />
         <Button href="/menu/" label="See the menu" variant="ghost" icon={null} />

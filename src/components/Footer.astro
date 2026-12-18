@@ -10,6 +10,10 @@ const year = new Date().getFullYear();
 const hours = hoursRows(site.hours).sort((a, b) => Number(a.text === 'Closed') - Number(b.text === 'Closed'));
 const a = site.address;
 const bookDays = dayRangeText(site.reservations.days);
+const weekly = site.hours.weekly as Record<string, unknown[]>;
+const openRange = dayRangeText(['wed', 'thu', 'fri', 'sat', 'sun', 'mon', 'tue'].filter((k) => weekly[k].length));
+// On the booking page itself the footer offers ordering instead of a second "Book a table".
+const onReserve = Astro.url.pathname.startsWith('/reserve');
 ---
 <footer class="site-footer theme-night" data-footer>
   <div class="waves" aria-hidden="true"></div>
@@ -17,11 +21,11 @@ const bookDays = dayRangeText(site.reservations.days);
 
   <div class="container site-footer__inner">
     <div class="site-footer__cta">
-      <p class="kicker" data-reveal="up">Dinner · Wednesday to Sunday</p>
+      <p class="kicker" data-reveal="up">Dinner · {openRange}</p>
       <p class="site-footer__line" data-split="lines">Pull up a seat, <em>we’ll take it from here.</em></p>
       <div class="site-footer__actions" data-reveal="up" data-delay="0.2">
-        <Button href="/reserve/" label="Book a table" icon="arrow" />
-        <Button href={site.links.doordash} label="Order on DoorDash" variant="ghost" icon="arrow-up-right" external />
+        {!onReserve && <Button href="/reserve/" label="Book a table" icon="arrow" />}
+        <Button href={site.links.doordash} label="Order on DoorDash" variant={onReserve ? 'gold' : 'ghost'} icon="arrow-up-right" external />
       </div>
     </div>
 
@@ -81,7 +85,7 @@ const bookDays = dayRangeText(site.reservations.days);
 </footer>
 
 <style>
-  .site-footer { position: relative; overflow: clip; padding-top: var(--section); }
+  .site-footer { position: relative; overflow: clip; padding-top: calc(var(--section) * 0.75); }
   .site-footer .waves { opacity: 0.05; mask-image: linear-gradient(transparent, #000 60%); -webkit-mask-image: linear-gradient(transparent, #000 60%); }
   .site-footer__ghost {
     position: absolute;
@@ -155,7 +159,7 @@ const bookDays = dayRangeText(site.reservations.days);
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.75rem 2rem;
-    padding-block: 1.6rem calc(1.6rem + var(--actionbar-h) * 0);
+    padding-block: 1.6rem calc(1.6rem + var(--actionbar-h));
     border-top: 1px solid var(--line-light);
     font-size: var(--step--2);
     letter-spacing: 0.04em;

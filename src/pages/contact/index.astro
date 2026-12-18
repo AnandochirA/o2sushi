@@ -49,7 +49,7 @@ const ways = [
         ))}
       </ul>
       <p class="contact__where" data-reveal="up">
-        {site.name} · {site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode} ·
+        <span>{site.name} · {site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}</span>
         <a class="link link--always" href="/visit/">Hours &amp; directions</a>
       </p>
     </div>
@@ -86,5 +86,5 @@ const ways = [
     .way:hover::before { transform: scaleY(1); }
     .way:hover, .way:hover :global(svg), .way:hover .way__title, .way:hover .way__text { color: var(--night); }
   }
-  .contact__where { margin-top: 3rem; color: var(--fg-2); }
+  .contact__where { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 3rem; color: var(--fg-2); }
 </style>

@@ -75,13 +75,22 @@ function schedule(el, anim, start = 'top 88%') {
 function initSplits() {
   for (const el of $$('[data-split]')) {
     const words = el.dataset.split === 'words';
+    // Headings can carry an aria-label; a plain paragraph can't, so it gets a
+    // screen-reader copy beside it and the split version is hidden instead.
+    const heading = /^H[1-6]$/.test(el.tagName);
+    if (!heading) {
+      const copy = document.createElement(el.tagName === 'P' ? 'p' : 'span');
+      copy.className = 'sr-only';
+      copy.textContent = el.textContent.replace(/\s+/g, ' ').trim();
+      el.before(copy);
+    }
     SplitText.create(el, {
       type: words ? 'words,lines' : 'lines',
       mask: words ? 'words' : 'lines',
       linesClass: 'split-line',
       wordsClass: 'split-word',
       autoSplit: true,
-      aria: 'auto',
+      aria: heading ? 'auto' : 'hidden',
       onSplit(self) {
         el.classList.add('is-split');
         const anim = gsap.from(words ? self.words : self.lines, {
