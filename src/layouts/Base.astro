@@ -1,0 +1,105 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
+import { siteData as site, SITE_URL } from '../lib/site-url.js';
+import { restaurantSchema } from '../lib/schema.js';
+
+interface Props {
+  title: string;
+  description?: string;
+  intro?: boolean;
+  schema?: object[];
+  bodyClass?: string;
+  noindex?: boolean;
+}
+const { title, description = site.description, intro = false, schema = [], bodyClass = '', noindex = false } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImage = new URL('/og.jpg', SITE_URL).href;
+const fullTitle = title === site.name ? `${site.name} · Sushi & Japanese dinners in Albany, CA` : `${title} · ${site.name}`;
+const jsonLd = [restaurantSchema(site, { menuUrl: `${SITE_URL}/menu/`, image: ogImage }), ...schema];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#021714" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sushi rolls, ramen and tempura from O2 Sushi on a wooden table, seen from above" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preload" href="/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Boot: runs before first paint. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        // If the motion script never arrives, show everything rather than leave it hidden.
+        setTimeout(function () {
+          if (!d.classList.contains('motion-ready')) d.classList.remove('js', 'intro');
+        }, 4000);
+        // Page transitions: the new page opens like a noren curtain being parted,
+        // a slit down the middle that widens to the edges.
+        addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          e.viewTransition.ready.then(function () {
+            d.animate(
+              { clipPath: ['inset(0 50% 0 50%)', 'inset(0 0% 0 0%)'] },
+              { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' }
+            );
+            d.animate(
+              { opacity: [1, 0.35] },
+              { duration: 900, easing: 'ease-in', pseudoElement: '::view-transition-old(root)' }
+            );
+          });
+        });
+      })();
+    </script>
+    {intro && (
+      <script is:inline>
+        try {
+          if (!sessionStorage.getItem('o2s-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('intro');
+          }
+        } catch (_) {}
+      </script>
+    )}
+
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot name="before" />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <ActionBar />
+    <script>
+      import '../scripts/main.js';
+    </script>
+  </body>
+</html>

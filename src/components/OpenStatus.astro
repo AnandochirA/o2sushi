@@ -1,0 +1,15 @@
+---
+// Live "Open now · until 9 PM" pill. The server renders the regular hours
+// (correct for anyone without JavaScript); the browser swaps in the live state,
+// computed in the restaurant's time zone, and refreshes it every minute.
+import site from '../data/site.json';
+import { hoursRows } from '../lib/hours.js';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const row = hoursRows(site.hours).find((r) => r.text !== 'Closed') ?? hoursRows(site.hours)[0];
+---
+<span class:list={['status', cls]} data-open-status data-state="idle">
+  <span class="status__dot" aria-hidden="true"></span>
+  <span class="status__label">{row.label}</span>
+  <span class="status__detail">{row.text}</span>
+</span>

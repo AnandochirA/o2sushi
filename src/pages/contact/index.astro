@@ -1,0 +1,90 @@
+---
+// No contact form, on purpose: the restaurant answers Instagram messages and
+// the phone, so the page sends people straight there.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { siteData as site } from '../../lib/site-url.js';
+import { breadcrumbSchema } from '../../lib/schema.js';
+import { dayRangeText, formatTime, DAY_KEYS } from '../../lib/hours.js';
+
+const weekly = site.hours.weekly as Record<string, { open: string; close: string }[]>;
+const open = ['wed', 'thu', 'fri', 'sat', 'sun', 'mon', 'tue'].filter((k) => weekly[k].length);
+const slot = weekly[open[0]][0];
+const hoursLine = `${dayRangeText(DAY_KEYS.filter((k) => open.includes(k)).sort((x, y) => open.indexOf(x) - open.indexOf(y)))}, ${formatTime(slot.open)} to ${formatTime(slot.close)}`;
+
+const ways = [
+  { href: site.links.instagramMessage, icon: 'instagram' as const, title: 'Message us', line: `${site.links.instagramHandle} on Instagram`, text: 'For questions, groups and anything else.', external: true },
+  { href: `tel:${site.phone}`, icon: 'phone' as const, title: 'Call us', line: site.phoneDisplay, text: `During opening hours: ${hoursLine}.`, external: false },
+  site.links.facebookMessage && { href: site.links.facebookMessage, icon: 'facebook' as const, title: 'Messenger', line: 'O2 Sushi on Facebook', text: 'Send us a message on Facebook.', external: true },
+  { href: '/reserve/', icon: 'calendar' as const, title: 'Book a table', line: 'Request online', text: 'Pick a day and time and we’ll text you to confirm.', external: false },
+].filter(Boolean) as { href: string; icon: 'instagram' | 'phone' | 'facebook' | 'calendar'; title: string; line: string; text: string; external: boolean }[];
+---
+<Base
+  title="Contact"
+  description={`Get in touch with ${site.name} in Albany: message ${site.links.instagramHandle} on Instagram or call ${site.phoneDisplay}.`}
+  bodyClass="page-contact"
+  schema={[breadcrumbSchema(site, [{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact/' }])]}
+>
+  <PageHero
+    kicker="Contact"
+    title="Say <em>hello.</em>"
+    lead="Message us on Instagram or give us a call."
+    jp="お問い合わせ"
+  />
+
+  <section class="contact section theme-pine" aria-label="Ways to reach us">
+    <div class="container">
+      <ul role="list" class="ways" data-stagger="0.1" style={`--n:${ways.length}`}>
+        {ways.map((w) => (
+          <li>
+            <a class="way" href={w.href} {...(w.external ? { target: '_blank', rel: 'noopener' } : {})}>
+              <Icon name={w.icon} size={28} />
+              <span class="way__title">{w.title}</span>
+              <span class="way__line">{w.line}</span>
+              <span class="way__text">{w.text}</span>
+              {w.external && <span class="sr-only">(opens in a new tab)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="contact__where" data-reveal="up">
+        {site.name} · {site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode} ·
+        <a class="link link--always" href="/visit/">Hours &amp; directions</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { padding-top: clamp(3rem, 6vw, 5rem); }
+  .ways { display: grid; gap: 1rem; }
+  @media (min-width: 700px) { .ways { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .ways { grid-template-columns: repeat(var(--n, 3), 1fr); } }
+  .way {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 0.5rem;
+    height: 100%;
+    padding: clamp(1.4rem, 3vw, 2rem);
+    border-radius: var(--radius);
+    background: var(--pine-2);
+    box-shadow: inset 0 0 0 1px var(--line-gold);
+    text-decoration: none;
+    overflow: hidden;
+    transition: color 500ms var(--ease-out);
+  }
+  .way::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--gold); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 650ms var(--ease-out); }
+  .way :global(svg) { color: var(--gold); margin-bottom: 1.5rem; transition: color 500ms; }
+  .way__title { font-size: var(--step--2); font-weight: 650; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); transition: color 500ms; }
+  .way__line { font-family: var(--font-display); font-size: var(--step-3); font-weight: 500; line-height: 1; }
+  .way__text { color: var(--fg-2); transition: color 500ms; }
+  .way:focus-visible::before { transform: scaleY(1); }
+  .way:focus-visible, .way:focus-visible * { color: var(--night) !important; }
+  @media (hover: hover) {
+    .way:hover::before { transform: scaleY(1); }
+    .way:hover, .way:hover :global(svg), .way:hover .way__title, .way:hover .way__text { color: var(--night); }
+  }
+  .contact__where { margin-top: 3rem; color: var(--fg-2); }
+</style>

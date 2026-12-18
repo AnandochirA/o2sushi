@@ -1,0 +1,770 @@
+---
+// Table requests. The guest picks a weekday, a time and a party size; the
+// request goes to /api/reserve, which texts the owner. Works without
+// JavaScript too (native date and time fields, then a redirect).
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import Seal from '../../components/Seal.astro';
+import { siteData as site } from '../../lib/site-url.js';
+import { bookableTimes, formatTime, dayRangeText, DAY_KEYS } from '../../lib/hours.js';
+import { LIMITS } from '../../lib/reservation.js';
+import { breadcrumbSchema } from '../../lib/schema.js';
+
+const cfg = site.reservations;
+
+// Every seating time on an ordinary open day, for the no-JavaScript fallback
+// and the copy. (The browser works out the real list for the chosen date.)
+const firstReservable = DAY_KEYS.findIndex((k) => cfg.days.includes(k));
+const sampleDay = `2030-01-${String(6 + firstReservable).padStart(2, '0')}`; // 6 Jan 2030 is a Sunday
+const seatings = bookableTimes(site.hours, site.timezone, sampleDay, {
+  step: cfg.slotMinutes,
+  lastSeating: cfg.lastSeatingMinutesBeforeClose,
+  minLead: 0,
+  now: new Date(0),
+});
+const firstSeating = formatTime(seatings[0]);
+const lastSeating = formatTime(seatings[seatings.length - 1]);
+const dayRange = dayRangeText(cfg.days);
+
+const errors = {
+  invalid: `Some of the details didn’t work. Please check the day (${dayRange} only), the time and your mobile number, then try again.`,
+  unavailable: `Online requests aren’t going through right now. Please call us at ${site.phoneDisplay} and we’ll sort it out.`,
+  bot: 'Please complete the quick check and send it again.',
+  origin: 'That request was blocked. Please try again from this page.',
+};
+---
+<Base
+  title="Book a table"
+  description={`Request a table at ${site.name} on San Pablo Ave, Albany, ${dayRange}. Pick a day and time and we’ll text you to confirm. Weekends are walk-in only.`}
+  bodyClass="page-reserve"
+  schema={[breadcrumbSchema(site, [{ name: 'Home', path: '/' }, { name: 'Book a table', path: '/reserve/' }])]}
+>
+  <section class="rsv theme-pine" aria-labelledby="rsv-title">
+    <div class="waves" aria-hidden="true"></div>
+    <span class="rsv__jp jp vtext" aria-hidden="true" lang="ja">ご予約</span>
+
+    <div class="container rsv__inner">
+      <div class="rsv__intro">
+        <p class="kicker" data-reveal="up" data-immediate>Reservations</p>
+        <h1 id="rsv-title" class="rsv__title" data-split="lines" data-immediate>Book<br /><em>a table.</em></h1>
+        <p class="lead" data-reveal="up" data-delay="0.25" data-immediate>
+          Tables can be requested {dayRange}, {firstSeating} to {lastSeating}. Send a request and we’ll text you to confirm.
+        </p>
+
+        <ol class="rsv__steps" role="list" data-stagger="0.1" data-delay="0.35" data-immediate>
+          <li><span class="rsv__num tnum">01</span><strong>Send a request</strong><span>Pick a day, a time and how many.</span></li>
+          <li><span class="rsv__num tnum">02</span><strong>We text you back</strong><span>Someone from O2 Sushi confirms your table.</span></li>
+          <li><span class="rsv__num tnum">03</span><strong>Come hungry</strong><span>Your table will be ready on San Pablo Ave.</span></li>
+        </ol>
+
+        <div class="rsv__notes" data-reveal="up" data-delay="0.5" data-immediate>
+          <p><Icon name="leaf" size={18} /> <span>{cfg.walkInNote}</span></p>
+          <p><Icon name="phone" size={18} /> <span>Rather talk? Call <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>.</span></p>
+        </div>
+      </div>
+
+      <div class="rsv__card theme-night" data-reveal="up" data-delay="0.2" data-immediate data-card>
+        <form class="rsv-form" action="/api/reserve" method="post" novalidate data-form>
+          <div class="rsv-form__head">
+            <h2 class="h3">Your table</h2>
+            <p class="muted">{dayRange.replace(' to ', ' – ')} · {firstSeating} – {lastSeating}</p>
+          </div>
+
+          <!-- Problems from a no-JavaScript submit arrive as #error-<code>; JS shows the same boxes. -->
+          {Object.entries(errors).map(([code, text]) => (
+            <div class="rsv-alert" id={`error-${code}`} role="alert" data-alert={code}>
+              <Icon name="close" size={18} />
+              <p>{text}</p>
+            </div>
+          ))}
+          <div class="rsv-alert" id="error-network" role="alert" data-alert="network">
+            <Icon name="close" size={18} />
+            <p>We couldn’t reach the restaurant. Check your connection and try again, or call <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>.</p>
+          </div>
+
+          <!-- 1. Day -->
+          <fieldset class="rsv-form__group" aria-describedby="err-date">
+            <legend class="field-label"><span class="rsv-form__step tnum">1</span> Day</legend>
+            <div class="rsv-days" data-days>
+              <label class="rsv-field" data-nojs>
+                <span class="sr-only">Date</span>
+                <input class="rsv-input" type="date" name="date" required />
+              </label>
+            </div>
+            <div class="rsv-later" data-later hidden>
+              <button type="button" class="rsv-later__toggle" aria-expanded="false" aria-controls="rsv-later-date" data-later-toggle>
+                <Icon name="calendar" size={18} /> <span>Later date</span>
+              </button>
+              <label class="rsv-later__field" id="rsv-later-date" hidden data-later-field>
+                <span class="sr-only">Pick a later date</span>
+                <input class="rsv-input" type="date" data-later-input />
+              </label>
+            </div>
+            <p class="rsv-error" id="err-date" data-error="date"></p>
+          </fieldset>
+
+          <!-- 2. Guests -->
+          <div class="rsv-form__group rsv-form__group--row">
+            <label class="field-label" for="rsv-party"><span class="rsv-form__step tnum">2</span> Guests</label>
+            <div class="stepper">
+              <button type="button" class="stepper__btn" data-step="-1" aria-label="Fewer guests" aria-controls="rsv-party"><Icon name="minus" size={20} /></button>
+              <input id="rsv-party" name="party" type="number" inputmode="numeric" min="1" max={cfg.maxParty} value="2" class="stepper__input tnum" aria-describedby="err-party" />
+              <button type="button" class="stepper__btn" data-step="1" aria-label="More guests" aria-controls="rsv-party"><Icon name="plus" size={20} /></button>
+            </div>
+            <p class="rsv-hint" data-party-note hidden>
+              {cfg.largePartyNote} <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
+            </p>
+            <p class="rsv-error" id="err-party" data-error="party"></p>
+          </div>
+
+          <!-- 3. Time -->
+          <fieldset class="rsv-form__group" aria-describedby="err-time">
+            <legend class="field-label"><span class="rsv-form__step tnum">3</span> Time</legend>
+            <div class="rsv-times" data-times aria-live="polite">
+              <label class="rsv-field" data-nojs>
+                <span class="sr-only">Time</span>
+                <select class="rsv-input" name="time" required>
+                  <option value="">Choose a time</option>
+                  {seatings.map((t) => <option value={t}>{formatTime(t)}</option>)}
+                </select>
+              </label>
+            </div>
+            <p class="rsv-error" id="err-time" data-error="time"></p>
+          </fieldset>
+
+          <!-- 4. Details -->
+          <fieldset class="rsv-form__group">
+            <legend class="field-label"><span class="rsv-form__step tnum">4</span> Your details</legend>
+            <div class="rsv-fields">
+              <label class="rsv-field">
+                <span class="rsv-field__label">Name</span>
+                <input class="rsv-input" name="name" type="text" autocomplete="name" maxlength={LIMITS.name} required aria-describedby="err-name" />
+                <span class="rsv-error" id="err-name" data-error="name"></span>
+              </label>
+              <label class="rsv-field">
+                <span class="rsv-field__label">Mobile <span class="muted">· we text you here</span></span>
+                <input class="rsv-input tnum" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(510) 555-0123" required aria-describedby="err-phone" />
+                <span class="rsv-error" id="err-phone" data-error="phone"></span>
+              </label>
+              <label class="rsv-field rsv-field--wide">
+                <span class="rsv-field__label">Anything we should know? <span class="muted">· optional</span></span>
+                <textarea class="rsv-input" name="notes" rows="3" maxlength={LIMITS.notes} placeholder="A birthday, an allergy, a high chair…" aria-describedby="rsv-count"></textarea>
+                <span class="rsv-count muted tnum" id="rsv-count" data-count-notes aria-live="polite"></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Bots fill this in; people never see it. -->
+          <div class="rsv-hp" aria-hidden="true">
+            <label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <input type="hidden" name="t" value="" data-started />
+
+          {cfg.turnstileSiteKey && (
+            <div class="cf-turnstile" data-sitekey={cfg.turnstileSiteKey} data-theme="dark" data-size="flexible"></div>
+          )}
+
+          <div class="rsv-form__foot">
+            <p class="rsv-summary" data-summary aria-live="polite">
+              <span data-sum-date>Pick a day</span>
+              <span aria-hidden="true">·</span>
+              <span data-sum-time>Pick a time</span>
+              <span aria-hidden="true">·</span>
+              <span data-sum-party>2 guests</span>
+            </p>
+            <Button label="Send request" size="lg" type="submit" icon="arrow" class="rsv-form__submit" data-submit />
+            <p class="rsv-small muted">
+              This is a request, not a confirmed booking: we’ll text you to confirm. Your number is only used for this table.
+            </p>
+          </div>
+        </form>
+
+        <div class="rsv-done" data-done hidden tabindex="-1" aria-labelledby="rsv-done-title">
+          <div class="rsv-done__mark"><Seal text="予約" /></div>
+          <h2 id="rsv-done-title" class="h2">Request <em>sent.</em></h2>
+          <p class="rsv-done__what" data-done-what></p>
+          <p class="lead" data-done-next></p>
+          <div class="rsv-done__actions">
+            <Button href="/menu/" label="Browse the menu" icon="arrow" />
+            <Button label="Make another request" variant="ghost" icon={null} data-again />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+{cfg.turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  import { onReady } from '../../scripts/ready.js';
+  import { gsap, reduceMotion, lenis } from '../../scripts/motion.js';
+  import site from '../../data/site.json';
+  import { zonedParts, addDays, dowOf, formatTime, DAY_SHORT } from '../../lib/hours.js';
+  import { reservableTimes, isReservableDay, validateReservation, prettyPhone, prettyDate, LIMITS } from '../../lib/reservation.js';
+
+  const cfg = site.reservations;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const CHIP_DAYS = 10;
+
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const card = document.querySelector<HTMLElement>('[data-card]')!;
+  const done = document.querySelector<HTMLElement>('[data-done]')!;
+  const daysEl = form.querySelector<HTMLElement>('[data-days]')!;
+  const timesEl = form.querySelector<HTMLElement>('[data-times]')!;
+  const later = form.querySelector<HTMLElement>('[data-later]')!;
+  const laterToggle = form.querySelector<HTMLButtonElement>('[data-later-toggle]')!;
+  const laterField = form.querySelector<HTMLElement>('[data-later-field]')!;
+  const laterInput = form.querySelector<HTMLInputElement>('[data-later-input]')!;
+  const partyInput = form.querySelector<HTMLInputElement>('#rsv-party')!;
+  const partyNote = form.querySelector<HTMLElement>('[data-party-note]')!;
+  const notes = form.querySelector<HTMLTextAreaElement>('textarea[name="notes"]')!;
+  const notesCount = form.querySelector<HTMLElement>('[data-count-notes]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const started = form.querySelector<HTMLInputElement>('[data-started]')!;
+
+  const state = { date: '', time: '', party: 2 };
+  const today = () => zonedParts(new Date(), site.timezone).ymd;
+
+  // JavaScript takes over from the plain date and time fields.
+  form.querySelectorAll('[data-nojs]').forEach((el) => el.remove());
+  started.value = String(Date.now());
+
+  /* ------------------------------------------------------------ days */
+  function upcomingDays() {
+    const t = today();
+    const out: string[] = [];
+    for (let i = 0; out.length < CHIP_DAYS && i <= cfg.bookAheadDays; i++) {
+      const ymd = addDays(t, i);
+      if (reservableTimes(site, ymd).length) out.push(ymd);
+    }
+    return out;
+  }
+
+  function dayLabel(ymd: string) {
+    const t = today();
+    if (ymd === t) return 'Today';
+    // Narrow chips (small phones) swap "Tomorrow" for the weekday; see .day-word in the CSS.
+    if (ymd === addDays(t, 1)) return `<span class="day-word">Tomorrow</span><span class="day-short">${DAY_SHORT[dowOf(ymd)]}</span>`;
+    return DAY_SHORT[dowOf(ymd)];
+  }
+
+  const chipDays = upcomingDays();
+  daysEl.innerHTML = chipDays
+    .map((ymd) => {
+      const m = Number(ymd.slice(5, 7));
+      const d = Number(ymd.slice(8));
+      return `<label class="chip"><input type="radio" name="day" value="${ymd}" aria-label="${prettyDate(ymd)}"><span><small>${dayLabel(ymd)}</small><strong class="tnum">${d}</strong><small>${MONTHS[m - 1]}</small></span></label>`;
+    })
+    .join('');
+  later.hidden = false;
+  laterInput.min = chipDays.length ? addDays(chipDays[chipDays.length - 1], 1) : today();
+  laterInput.max = addDays(today(), cfg.bookAheadDays);
+
+  daysEl.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.name !== 'day') return;
+    laterInput.value = '';
+    setDate(input.value);
+  });
+
+  laterToggle.addEventListener('click', () => {
+    const open = laterField.hidden;
+    laterField.hidden = !open;
+    laterToggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      laterInput.focus();
+      try { laterInput.showPicker?.(); } catch { /* not allowed everywhere */ }
+    }
+  });
+
+  laterInput.addEventListener('change', () => {
+    const ymd = laterInput.value;
+    if (!ymd) return;
+    daysEl.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = false));
+    if (!isReservableDay(site, ymd)) {
+      showError('date', cfg.walkInNote);
+      setDate('');
+      return;
+    }
+    setDate(ymd);
+  });
+
+  function setDate(ymd: string) {
+    state.date = ymd;
+    clearError('date');
+    renderTimes();
+    summarize();
+  }
+
+  /* ----------------------------------------------------------- times */
+  function renderTimes() {
+    if (!state.date) {
+      timesEl.innerHTML = '<p class="rsv-empty">Pick a day to see times.</p>';
+      return;
+    }
+    const times = reservableTimes(site, state.date);
+    if (!times.length) {
+      timesEl.innerHTML = `<p class="rsv-empty">No times left that day. Try another day, or call <a class="link link--always" href="tel:${site.phone}">${site.phoneDisplay}</a>.</p>`;
+      state.time = '';
+      summarize();
+      return;
+    }
+    if (!times.includes(state.time)) state.time = '';
+
+    // One row per hour, minutes in fixed columns so the grid lines up.
+    const byHour = new Map<number, string[]>();
+    for (const t of times) {
+      const h = Number(t.slice(0, 2));
+      if (!byHour.has(h)) byHour.set(h, []);
+      byHour.get(h)!.push(t);
+    }
+    const cols = Math.round(60 / cfg.slotMinutes);
+    let html = `<div class="rsv-times__grid" style="--cols:${cols}">`;
+    for (const [h, list] of byHour) {
+      const hourText = formatTime(`${String(h).padStart(2, '0')}:00`);
+      html += `<div class="rsv-times__row" role="group" aria-label="${hourText.replace(':00', '')}"><span class="rsv-times__hour" aria-hidden="true">${hourText.replace(':00', '')}</span>`;
+      for (const t of list) {
+        const col = Math.floor(Number(t.slice(3)) / cfg.slotMinutes) + 2;
+        const text = formatTime(t);
+        const short = text === 'Noon' ? '12:00' : text.replace(/\s?[AP]M$/, '').replace(/^(\d+)$/, '$1:00');
+        html += `<label class="chip chip--time" style="grid-column:${col}"><input type="radio" name="slot" value="${t}" ${t === state.time ? 'checked' : ''} aria-label="${text}"><span>${short}</span></label>`;
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+    timesEl.innerHTML = html;
+    if (!reduceMotion) {
+      gsap.from(timesEl.querySelectorAll('.chip'), { autoAlpha: 0, y: 10, duration: 0.5, stagger: 0.012, ease: 'power3.out' });
+    }
+  }
+
+  timesEl.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.name !== 'slot') return;
+    state.time = input.value;
+    clearError('time');
+    summarize();
+  });
+
+  /* ---------------------------------------------------------- guests */
+  function setParty(n: number) {
+    const v = Math.min(cfg.maxParty, Math.max(1, Math.round(n) || 1));
+    state.party = v;
+    partyInput.value = String(v);
+    form.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = v <= 1;
+    form.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = v >= cfg.maxParty;
+    partyNote.hidden = v < cfg.maxParty;
+    clearError('party');
+    summarize();
+  }
+  form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+    b.addEventListener('click', () => setParty(state.party + Number(b.dataset.step))),
+  );
+  partyInput.addEventListener('change', () => setParty(Number(partyInput.value)));
+
+  /* --------------------------------------------------------- details */
+  const updateCount = () => (notesCount.textContent = `${notes.value.length} / ${LIMITS.notes}`);
+  notes.addEventListener('input', updateCount);
+  updateCount();
+
+  const phone = form.querySelector<HTMLInputElement>('input[name="phone"]')!;
+  phone.addEventListener('blur', () => {
+    const d = phone.value.replace(/\D/g, '');
+    if (d.length === 10 || (d.length === 11 && d.startsWith('1'))) phone.value = prettyPhone(`+${d}`);
+  });
+  form.querySelectorAll<HTMLInputElement>('input[name="name"], input[name="phone"]').forEach((i) =>
+    i.addEventListener('input', () => clearError(i.name)),
+  );
+
+  /* --------------------------------------------------------- summary */
+  const sumDate = form.querySelector<HTMLElement>('[data-sum-date]')!;
+  const sumTime = form.querySelector<HTMLElement>('[data-sum-time]')!;
+  const sumParty = form.querySelector<HTMLElement>('[data-sum-party]')!;
+  function summarize() {
+    set(sumDate, state.date ? prettyDate(state.date) : 'Pick a day', !state.date);
+    set(sumTime, state.time ? formatTime(state.time) : 'Pick a time', !state.time);
+    set(sumParty, `${state.party} ${state.party === 1 ? 'guest' : 'guests'}`, false);
+  }
+  function set(el: HTMLElement, text: string, empty: boolean) {
+    el.classList.toggle('is-empty', empty);
+    if (el.textContent === text) return;
+    el.textContent = text;
+    if (!reduceMotion) gsap.fromTo(el, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+  }
+
+  /* ---------------------------------------------------------- errors */
+  function showError(field: string, message: string) {
+    const el = form.querySelector<HTMLElement>(`[data-error="${field}"]`);
+    if (el) el.textContent = message;
+    const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
+    input?.setAttribute('aria-invalid', 'true');
+    if (field === 'date' || field === 'time') (field === 'date' ? daysEl : timesEl).classList.add('is-invalid');
+  }
+  function clearError(field: string) {
+    const el = form.querySelector<HTMLElement>(`[data-error="${field}"]`);
+    if (el) el.textContent = '';
+    form.querySelector(`[name="${field}"]`)?.removeAttribute('aria-invalid');
+    if (field === 'date') daysEl.classList.remove('is-invalid');
+    if (field === 'time') timesEl.classList.remove('is-invalid');
+  }
+  function showAlert(code: string | null) {
+    form.querySelectorAll<HTMLElement>('[data-alert]').forEach((a) => a.classList.toggle('is-shown', a.dataset.alert === code));
+  }
+  const focusTarget: Record<string, () => HTMLElement | null> = {
+    date: () => daysEl.querySelector('input') ?? laterToggle,
+    time: () => timesEl.querySelector('input') ?? daysEl.querySelector('input'),
+    party: () => partyInput,
+    name: () => form.querySelector('input[name="name"]'),
+    phone: () => phone,
+  };
+  function reportErrors(errors: Record<string, string>) {
+    const order = ['date', 'party', 'time', 'name', 'phone'];
+    for (const f of order) if (errors[f]) showError(f, errors[f]);
+    const first = order.find((f) => errors[f]);
+    const target = first && focusTarget[first]?.();
+    if (target) {
+      lenis ? lenis.scrollTo(target, { offset: -140, duration: 0.9 }) : target.scrollIntoView({ block: 'center' });
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  /* ---------------------------------------------------------- submit */
+  const label = submit.querySelector<HTMLElement>('[data-text]')!;
+  function busy(on: boolean) {
+    form.toggleAttribute('aria-busy', on);
+    submit.disabled = on;
+    submit.classList.toggle('is-busy', on);
+    const text = on ? 'Sending…' : 'Send request';
+    label.textContent = text;
+    label.dataset.text = text;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (form.hasAttribute('aria-busy')) return;
+    showAlert(null);
+    const data = new FormData(form);
+    const payload: Record<string, string> = {
+      date: state.date,
+      time: state.time,
+      party: String(state.party),
+      name: String(data.get('name') || ''),
+      phone: String(data.get('phone') || ''),
+      notes: String(data.get('notes') || ''),
+      company: String(data.get('company') || ''),
+      t: started.value,
+    };
+    const token = data.get('cf-turnstile-response');
+    if (token) payload['cf-turnstile-response'] = String(token);
+
+    const check = validateReservation(payload, site);
+    if (!check.ok) {
+      reportErrors(check.errors);
+      return;
+    }
+
+    busy(true);
+    let res: Response | null = null;
+    let body: any = {};
+    try {
+      res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      body = await res.json().catch(() => ({}));
+    } catch {
+      res = null;
+    }
+    busy(false);
+    (window as any).turnstile?.reset?.();
+
+    if (res?.ok && body.ok) return success(check.value);
+    if (!res) return showAlert('network');
+    if (body.errors) return reportErrors(body.errors);
+    showAlert(body.code && body.code !== 'invalid' ? body.code : 'unavailable');
+  });
+
+  /* --------------------------------------------------------- success */
+  const doneWhat = done.querySelector<HTMLElement>('[data-done-what]')!;
+  const doneNext = done.querySelector<HTMLElement>('[data-done-next]')!;
+
+  function success(r: { date: string; time: string; party: number; phone: string; name: string }) {
+    const first = r.name.split(' ')[0];
+    doneWhat.textContent = `${prettyDate(r.date)} at ${formatTime(r.time)} · ${r.party} ${r.party === 1 ? 'guest' : 'guests'}`;
+    doneNext.innerHTML = '';
+    doneNext.append(
+      `Thanks, ${first}. We’ll text you at ${prettyPhone(r.phone)} to confirm. If you don’t hear from us, call `,
+      Object.assign(document.createElement('a'), { href: `tel:${site.phone}`, className: 'link link--always', textContent: site.phoneDisplay }),
+      '.',
+    );
+
+    const from = card.offsetHeight;
+    form.hidden = true;
+    done.hidden = false;
+    const to = card.offsetHeight;
+    lenis ? lenis.scrollTo(card, { offset: -120, duration: 1 }) : card.scrollIntoView({ block: 'start' });
+    done.focus({ preventScroll: true });
+
+    if (reduceMotion) return;
+    const tl = gsap.timeline();
+    // The seal is stamped: it comes down large, lands with a press, and settles.
+    tl.fromTo(card, { height: from }, { height: to, duration: 0.8, ease: 'expo.out', clearProps: 'height' })
+      .fromTo(done.querySelector('.rsv-done__mark'), { scale: 2.4, autoAlpha: 0, rotate: 14 }, { scale: 0.92, autoAlpha: 1, rotate: 0, duration: 0.45, ease: 'power4.in' }, 0.1)
+      .to(done.querySelector('.rsv-done__mark'), { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 0.55)
+      .from(done.querySelectorAll('h2, .rsv-done__what, .lead, .rsv-done__actions'), { autoAlpha: 0, y: 30, stagger: 0.08, duration: 0.9, ease: 'expo.out' }, 0.2);
+  }
+
+  done.querySelector('[data-again]')!.addEventListener('click', () => {
+    done.hidden = true;
+    form.hidden = false;
+    form.reset();
+    state.time = '';
+    started.value = String(Date.now());
+    updateCount();
+    setParty(2);
+    renderTimes();
+    summarize();
+    (daysEl.querySelector('input:checked') as HTMLElement | null)?.focus();
+  });
+
+  /* ------------------------------------------------------- start-up */
+  // Prefill from the home page's quick-book (?date=&party=) or a returning no-JS post (?error=).
+  const params = new URLSearchParams(location.search);
+  const want = params.get('date') || '';
+  setParty(Number(params.get('party')) || 2);
+  if (want && chipDays.includes(want)) {
+    daysEl.querySelector<HTMLInputElement>(`input[value="${want}"]`)!.checked = true;
+    setDate(want);
+  } else if (want && /^\d{4}-\d{2}-\d{2}$/.test(want) && want > today() && isReservableDay(site, want) && reservableTimes(site, want).length) {
+    laterField.hidden = false;
+    laterToggle.setAttribute('aria-expanded', 'true');
+    laterInput.value = want;
+    setDate(want);
+  } else if (chipDays.length) {
+    daysEl.querySelector<HTMLInputElement>('input')!.checked = true;
+    setDate(chipDays[0]);
+  } else {
+    renderTimes();
+  }
+  const err = params.get('error');
+  if (err) showAlert(err in { invalid: 1, unavailable: 1, bot: 1, origin: 1 } ? err : 'invalid');
+
+  onReady(() => {});
+</script>
+
+<style>
+  .rsv {
+    position: relative;
+    overflow: clip;
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 7vw, 6rem));
+    padding-bottom: var(--section);
+    min-height: 100svh;
+  }
+  .rsv__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .rsv__inner { grid-template-columns: 1fr minmax(0, 600px); }
+    .rsv__intro { position: sticky; top: calc(var(--header-h) + 2rem); }
+  }
+
+  .rsv__intro { display: grid; gap: 1.5rem; justify-items: start; }
+  .rsv__intro .eyebrow { color: var(--gold); }
+  .rsv__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(4rem, 1.2rem + 8.5vw, 10rem);
+    line-height: 0.86;
+    letter-spacing: -0.025em;
+  }
+  .rsv__title :global(em) { font-style: italic; font-weight: 400; color: var(--gold); }
+
+  .rsv__steps { display: grid; gap: 0; width: 100%; max-width: 30rem; margin-top: 0.5rem; }
+  .rsv__steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    column-gap: 0.5rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line-light);
+  }
+  .rsv__steps li:last-child { border-bottom: 1px solid var(--line-light); }
+  .rsv__num { grid-row: span 2; font-family: var(--font-display); font-size: var(--step-1); color: var(--gold); line-height: 1.2; }
+  .rsv__steps strong { font-weight: 650; }
+  .rsv__steps li > span:last-child { color: color-mix(in oklab, var(--rice) 84%, transparent); font-size: var(--step--1); }
+
+  .rsv__notes { display: grid; gap: 0.6rem; font-size: var(--step--1); color: color-mix(in oklab, var(--rice) 82%, transparent); }
+  .rsv__notes p { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .rsv__notes :global(svg) { flex: none; margin-top: 0.15em; color: var(--gold); }
+
+  .rsv .waves { opacity: 0.045; }
+  .rsv__jp { position: absolute; right: var(--gutter); top: calc(var(--header-h) + 2rem); font-size: var(--step-1); color: var(--gold); }
+  @media (max-width: 999px) { .rsv__jp { display: none; } }
+
+  /* ------------------------------------------------------------- card */
+  .rsv__card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    border-top: 2px solid var(--gold);
+    padding: clamp(1.4rem, 3.2vw, 2.6rem);
+    box-shadow: 0 50px 100px -30px rgb(0 0 0 / 0.45), 0 0 0 1px var(--line-light);
+    overflow: hidden;
+  }
+  .rsv-form { display: grid; gap: 2rem; }
+  .rsv-form__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+  .rsv-form__head p { font-size: var(--step--1); }
+  .rsv-form__group { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .rsv-form__group--row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; }
+  .rsv-form__group--row .field-label { margin: 0; }
+  .rsv-form__group--row .rsv-hint, .rsv-form__group--row .rsv-error { grid-column: 1 / -1; }
+  .rsv-form__step {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-right: 0.35rem;
+    border-radius: 2px;
+    background: var(--gold);
+    color: var(--night);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+
+  .rsv-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+  .rsv-days :global(.chip > span) { padding-block: 0.6rem; }
+  .rsv-days :global(.chip strong) { font-size: var(--step-2); }
+  .rsv-days :global(.chip small:last-child) { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .rsv-days :global(.chip) { container-type: inline-size; }
+  .rsv-days :global(.day-short) { display: none; }
+  @container (max-width: 66px) {
+    .rsv-days :global(.day-word) { display: none; }
+    .rsv-days :global(.day-short) { display: inline; }
+  }
+  .rsv-days.is-invalid :global(.chip > span), .rsv-times.is-invalid :global(.chip > span) { box-shadow: inset 0 0 0 1.5px var(--error); }
+
+  .rsv-later { margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .rsv-later__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: var(--step--1);
+    box-shadow: inset 0 0 0 1px var(--line-light);
+    transition: box-shadow 250ms, background-color 250ms;
+  }
+  .rsv-later__toggle[aria-expanded='true'], .rsv-later__toggle:hover { box-shadow: inset 0 0 0 1.5px var(--gold); }
+  .rsv-later__field { flex: 1 1 12rem; }
+
+  .rsv-times { min-height: 3rem; }
+  .rsv-times :global(.rsv-times__grid) { display: grid; gap: 0.45rem; }
+  .rsv-times :global(.rsv-times__row) {
+    display: grid;
+    grid-template-columns: 3.6rem repeat(var(--cols), 1fr);
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .rsv-times :global(.rsv-times__hour) {
+    grid-column: 1;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: color-mix(in oklab, var(--rice) 65%, transparent);
+  }
+  .rsv-times :global(.chip > span) { min-height: 44px; padding: 0.55rem 0.2rem; font-size: var(--step--1); }
+  .rsv-times :global(.rsv-empty), .rsv-times :global(p) { color: color-mix(in oklab, var(--rice) 75%, transparent); }
+
+  .rsv-fields { display: grid; gap: 1rem; }
+  @media (min-width: 560px) { .rsv-fields { grid-template-columns: 1fr 1fr; } .rsv-field--wide { grid-column: 1 / -1; } }
+  .rsv-field { position: relative; display: grid; gap: 0.45rem; }
+  .rsv-field__label { font-size: var(--step--1); font-weight: 600; }
+  .rsv-field__label .muted { font-weight: 450; }
+  .rsv-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: color-mix(in oklab, var(--rice) 5%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line-light);
+    color: inherit;
+    font: inherit;
+    transition: box-shadow 250ms, background-color 250ms;
+    color-scheme: dark;
+  }
+  .rsv-input::placeholder { color: color-mix(in oklab, var(--rice) 42%, transparent); }
+  textarea.rsv-input { resize: vertical; min-height: 6rem; }
+  .rsv-input:hover { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--rice) 40%, transparent); }
+  .rsv-input:focus { outline: none; background: color-mix(in oklab, var(--rice) 9%, transparent); box-shadow: inset 0 0 0 2px var(--gold); }
+  .rsv-input[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--error); }
+  .rsv-count { justify-self: end; font-size: var(--step--2); }
+
+  .rsv-error { color: var(--error); font-size: var(--step--1); font-weight: 550; }
+  .rsv-error:empty { display: none; }
+  p.rsv-error { margin-top: 0.6rem; }
+  .rsv-hint { margin-top: 0.75rem; font-size: var(--step--1); color: color-mix(in oklab, var(--rice) 80%, transparent); }
+
+  .rsv-alert {
+    display: none;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius);
+    background: color-mix(in oklab, var(--error) 16%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--error) 60%, transparent);
+    font-size: var(--step--1);
+  }
+  .rsv-alert:target, .rsv-alert.is-shown { display: flex; }
+  .rsv-alert :global(svg) { flex: none; color: var(--error); margin-top: 0.1em; }
+
+  .rsv-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+  .rsv-form__foot { display: grid; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line-light); }
+  .rsv-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-2);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .rsv-summary > span { display: inline-block; }
+  .rsv-summary :global(.is-empty) { color: color-mix(in oklab, var(--rice) 66%, transparent); font-style: italic; }
+  .rsv-summary > span[aria-hidden] { color: var(--gold); }
+  .rsv-form :global(.rsv-form__submit) { width: 100%; }
+  .rsv-form :global(.rsv-form__submit.is-busy) { cursor: progress; }
+  .rsv-form :global(.rsv-form__submit.is-busy .btn__icon) { animation: spin 0.9s linear infinite; }
+  .rsv-small { font-size: var(--step--2); line-height: 1.5; }
+
+  /* ---------------------------------------------------------- success */
+  .rsv-done { display: grid; gap: 1.25rem; justify-items: start; padding-block: clamp(0.5rem, 2vw, 1.5rem); outline: none; }
+  .rsv-done[hidden] { display: none; }
+  .rsv-done__mark :global(.seal) { --seal-size: 6rem; }
+  .rsv-done h2 :global(em) { color: var(--gold); }
+  .rsv-done__what {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    padding: 0.6rem 1.1rem;
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1px var(--line-light);
+  }
+  .rsv-done .lead { max-width: 40ch; }
+  .rsv-done__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+
+  @media (max-width: 479px) {
+    .rsv-days { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
+    .rsv-times :global(.rsv-times__row) { grid-template-columns: 2.9rem repeat(var(--cols), 1fr); gap: 0.35rem; }
+    .rsv-summary { font-size: var(--step-1); }
+    .rsv-done__what { font-size: var(--step-1); }
+  }
+</style>

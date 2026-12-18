@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import HoursTable from '../../components/HoursTable.astro';
+import OpenStatus from '../../components/OpenStatus.astro';
+import { siteData as site } from '../../lib/site-url.js';
+import menu from '../../data/menu.json';
+import { breadcrumbSchema } from '../../lib/schema.js';
+import { dayRangeText, formatTime } from '../../lib/hours.js';
+
+const a = site.address;
+const bookDays = dayRangeText(site.reservations.days);
+const slot = site.hours.weekly.wed[0];
+const notes = [
+  { icon: 'calendar' as const, title: 'Tables', text: `By request ${bookDays}: book online and we text you to confirm. Saturdays and Sundays are walk-in.`, href: '/reserve/', cta: 'Book a table' },
+  { icon: 'bag' as const, title: 'Takeout', text: 'Delivery and pickup through DoorDash.', href: '/order/', cta: 'Order online' },
+  { icon: 'leaf' as const, title: 'Allergies', text: `${menu.allergyNote} We’re happy to talk you through the menu.`, href: `tel:${site.phone}`, cta: `Call ${site.phoneDisplay}` },
+];
+---
+<Base
+  title="Hours & directions"
+  description={`${site.name} is at ${a.street}, ${a.city}, CA ${a.postalCode}. Dinner Wednesday to Sunday, ${formatTime(slot.open)} to ${formatTime(slot.close)}.`}
+  bodyClass="page-visit"
+  schema={[breadcrumbSchema(site, [{ name: 'Home', path: '/' }, { name: 'Visit', path: '/visit/' }])]}
+>
+  <PageHero
+    kicker="Visit"
+    title={`${a.street.replace(' Ave', '')}<br /><em>Avenue.</em>`}
+    lead={`In ${a.city}, California. Dinner Wednesday to Sunday, ${formatTime(slot.open)} to ${formatTime(slot.close)}.`}
+    jp="アクセス"
+    photo="eel-roll"
+    photoAlt="A sushi roll topped with grilled eel on a long green ceramic plate"
+  >
+    <Button href={site.links.googleMaps} label="Google Maps" icon="arrow-up-right" external />
+    <Button href={site.links.appleMaps} label="Apple Maps" variant="ghost" icon="arrow-up-right" external />
+  </PageHero>
+
+  <section class="visit section theme-washi paper" aria-labelledby="hours-title">
+    <div class="container visit__grid">
+      <div class="visit__hours" data-reveal="up">
+        <div class="visit__head">
+          <h2 id="hours-title" class="h2">Opening <em>hours.</em></h2>
+          <OpenStatus />
+        </div>
+        <HoursTable />
+      </div>
+      <div class="visit__where" data-reveal="up" data-delay="0.1">
+        <h2 class="field-label">Address</h2>
+        <address class="visit__address">
+          {site.name}<br />{a.street}<br />{a.city}, {a.region} {a.postalCode}
+        </address>
+        <p class="visit__phone"><Icon name="phone" size={18} /> <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a></p>
+        <p class="visit__ig"><Icon name="instagram" size={18} /> <a class="link link--always" href={site.links.instagram} target="_blank" rel="noopener">{site.links.instagramHandle}<span class="sr-only"> on Instagram (opens in a new tab)</span></a></p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="rule visit__rule" data-reveal="line"></div>
+      <h2 class="kicker visit__know">Good to know <span class="jp" aria-hidden="true" lang="ja">ご案内</span></h2>
+      <ul role="list" class="visit__notes" data-stagger="0.1">
+        {notes.map((n) => (
+          <li class="note">
+            <Icon name={n.icon} size={26} />
+            <h3 class="note__title">{n.title}</h3>
+            <p class="note__text">{n.text}</p>
+            <a class="link link--always note__cta" href={n.href}>{n.cta}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .visit__grid { display: grid; gap: 3.5rem; }
+  @media (min-width: 960px) { .visit__grid { grid-template-columns: 1.4fr 1fr; gap: 6rem; } }
+  .visit__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .visit__where { display: grid; gap: 1rem; align-content: start; }
+  .visit__address { font-style: normal; font-family: var(--font-display); font-size: var(--step-3); font-weight: 500; line-height: 1.05; }
+  .visit__phone, .visit__ig { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+  .visit__phone :global(svg), .visit__ig :global(svg) { color: var(--shu-ink); }
+  .visit__rule { margin-block: clamp(4rem, 8vw, 6rem) 2.5rem; }
+  .visit__know { margin-bottom: 2rem; }
+  .visit__know .jp { letter-spacing: 0.1em; }
+  .visit__notes { display: grid; gap: 2rem; }
+  @media (min-width: 800px) { .visit__notes { grid-template-columns: repeat(3, 1fr); } }
+  .note { display: grid; gap: 0.6rem; align-content: start; justify-items: start; padding-top: 1.25rem; border-top: 2px solid var(--shu); }
+  .note :global(svg) { color: var(--shu-ink); }
+  .note__title { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; }
+  .note__text { color: var(--ink-2); }
+  .note__cta { font-weight: 650; }
+</style>

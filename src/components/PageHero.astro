@@ -1,0 +1,81 @@
+---
+// Opening block for inner pages: kicker, big title, lead, actions, a vertical
+// Japanese label down the right-hand side and, optionally, a photo.
+import { Picture } from 'astro:assets';
+import { photo as photoImg } from '../lib/images';
+
+interface Props {
+  kicker: string;
+  title: string; // may contain <br /> and <em>
+  lead?: string;
+  jp?: string; // decorative vertical label
+  photo?: string;
+  photoAlt?: string;
+  photoPosition?: string;
+  id?: string;
+}
+const { kicker, title, lead, jp, photo, photoAlt = '', photoPosition = '50% 50%', id = 'page-title' } = Astro.props;
+---
+<section class:list={['phero', 'theme-pine', photo && 'phero--photo']} aria-labelledby={id}>
+  <div class="waves" aria-hidden="true"></div>
+  <div class="container phero__inner">
+    <div class="phero__text">
+      <p class="kicker" data-reveal="up" data-immediate>{kicker}</p>
+      <h1 id={id} class="phero__title" data-split="lines" data-immediate set:html={title} />
+      {lead && <p class="lead" data-reveal="up" data-delay="0.25" data-immediate>{lead}</p>}
+      {Astro.slots.has('default') && (
+        <div class="phero__actions" data-reveal="up" data-delay="0.35" data-immediate><slot /></div>
+      )}
+    </div>
+    {photo && (
+      <div class="phero__media media" data-reveal="wipe" data-delay="0.15" data-immediate>
+        <Picture src={photoImg(photo)} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(max-width: 959px) 100vw, 40vw" alt={photoAlt} loading="eager" fetchpriority="high" style={`object-position:${photoPosition}`} />
+      </div>
+    )}
+    {jp && <span class="phero__jp jp vtext" aria-hidden="true" lang="ja" data-reveal="fade" data-delay="0.4" data-immediate>{jp}</span>}
+  </div>
+  <div class="container"><div class="rule" data-reveal="line" data-delay="0.3" data-immediate></div></div>
+</section>
+
+<style>
+  .phero {
+    position: relative;
+    overflow: clip;
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 8vw, 7rem));
+  }
+  .phero .waves { opacity: 0.045; mask-image: linear-gradient(90deg, transparent 30%, #000); -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000); }
+  .phero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    padding-bottom: clamp(3rem, 7vw, 6rem);
+    padding-right: clamp(2.5rem, 7vw, 6rem);
+  }
+  .phero__text { display: grid; gap: 1.4rem; justify-items: start; align-content: end; }
+  .phero__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(3.6rem, 1rem + 10vw, 11rem);
+    line-height: 0.86;
+    letter-spacing: -0.025em;
+  }
+  .phero__title :global(em) { font-style: italic; font-weight: 400; color: var(--gold); }
+  .phero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .phero__jp {
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    color: var(--gold);
+    opacity: 0.9;
+  }
+  .phero__media { aspect-ratio: 4 / 3; }
+  @media (min-width: 960px) {
+    .phero--photo .phero__inner { grid-template-columns: 1.15fr 1fr; align-items: end; }
+    .phero__media { aspect-ratio: 5 / 4; }
+  }
+  @media (max-width: 959px) {
+    .phero__media { margin-right: calc(-1 * clamp(2.5rem, 7vw, 6rem)); }
+  }
+</style>

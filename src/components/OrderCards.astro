@@ -1,0 +1,70 @@
+---
+// The two ways to order online, both on DoorDash: delivery and pickup.
+// Every link was checked to open O2 Sushi's own store (52541183).
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const cards = [
+  { href: site.links.doordash, title: 'Delivery', jp: '配達', text: 'Brought to your door by DoorDash.', icon: 'car' as const },
+  { href: site.links.doordashPickup, title: 'Pickup', jp: 'お持ち帰り', text: 'Order ahead on DoorDash and collect it from San Pablo Ave.', icon: 'bag' as const },
+];
+---
+<ul role="list" class:list={['order-cards', compact && 'order-cards--compact']} data-stagger="0.12">
+  {cards.map((c) => (
+    <li>
+      <a class="order-card" href={c.href} target="_blank" rel="noopener">
+        <span class="order-card__top">
+          <Icon name={c.icon} size={26} />
+          <span class="order-card__jp jp" aria-hidden="true" lang="ja">{c.jp}</span>
+        </span>
+        <span class="order-card__title">{c.title}</span>
+        <span class="order-card__text">{c.text}</span>
+        <span class="order-card__go">Order on DoorDash <Icon name="arrow-up-right" size={18} /></span>
+        <span class="sr-only">(opens DoorDash in a new tab)</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .order-cards { display: grid; gap: 1rem; }
+  @media (min-width: 700px) { .order-cards { grid-template-columns: 1fr 1fr; } }
+  .order-card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 0.6rem;
+    height: 100%;
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    border-radius: var(--radius);
+    background: var(--pine-2);
+    box-shadow: inset 0 0 0 1px var(--line-gold);
+    text-decoration: none;
+    overflow: hidden;
+    transition: color 500ms var(--ease-out);
+  }
+  .order-card::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 700ms var(--ease-out);
+  }
+  .order-card__top { display: flex; justify-content: space-between; align-items: center; color: var(--gold); transition: color 500ms; }
+  .order-card__jp { font-size: var(--step--1); }
+  .order-card__title { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 0.95; margin-top: 1.5rem; }
+  .order-card__text { color: var(--fg-2); max-width: 30ch; transition: color 500ms; }
+  .order-card__go { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; font-size: var(--step--1); font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); transition: color 500ms; }
+  .order-card:focus-visible::before { transform: scaleY(1); }
+  .order-card:focus-visible, .order-card:focus-visible * { color: var(--night); }
+  @media (hover: hover) {
+    .order-card:hover::before { transform: scaleY(1); }
+    .order-card:hover, .order-card:hover .order-card__top, .order-card:hover .order-card__text, .order-card:hover .order-card__go { color: var(--night); }
+  }
+  .order-card:active { transform: scale(0.99); }
+  .order-cards--compact .order-card__title { font-size: var(--step-3); margin-top: 0.75rem; }
+</style>

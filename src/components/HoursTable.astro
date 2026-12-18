@@ -1,0 +1,51 @@
+---
+// Weekly hours, open days first, with today's row highlighted by the browser
+// (in Albany time). Each row carries the day in Japanese as a quiet accent.
+import site from '../data/site.json';
+import { hoursRows } from '../lib/hours.js';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const JP = ['日', '月', '火', '水', '木', '金', '土'];
+const rows = hoursRows(site.hours).sort((a, b) => Number(a.text === 'Closed') - Number(b.text === 'Closed'));
+---
+<dl class:list={['hours', cls]}>
+  {rows.map((r) => (
+    <div class:list={['hours__row', r.text === 'Closed' && 'is-closed']} data-hours-day={r.days.join(',')}>
+      <dt>
+        <span class="hours__jp jp" aria-hidden="true" lang="ja">{r.days.length > 2 ? `${JP[r.days[0]]}〜${JP[r.days.at(-1)!]}` : r.days.map((d) => JP[d]).join('・')}</span>
+        {r.label}
+      </dt>
+      <dd class="tnum">{r.text}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .hours { display: grid; }
+  .hours__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--ctl-line, var(--line));
+  }
+  .hours__row:first-child { border-top: 1px solid var(--ctl-line, var(--line)); }
+  dt { display: flex; align-items: baseline; gap: 0.9rem; font-weight: 600; }
+  dd { font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; }
+  .hours__jp { min-width: 3.2em; font-size: 0.85em; color: var(--accent, var(--gold)); }
+  .is-closed { opacity: 0.62; }
+  .is-closed dd { font-style: italic; font-weight: 500; }
+  .hours__row.is-today dt::after {
+    content: 'Today';
+    padding: 0.2em 0.55em;
+    border-radius: 2px;
+    background: var(--gold);
+    color: var(--night);
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    align-self: center;
+  }
+</style>

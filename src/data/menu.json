@@ -1,0 +1,656 @@
+{
+  "_status": "Transcribed word for word from the restaurant's two-page printed menu (photos supplied by the owner, December 2026). Spelling of dish names is the menu's; only accents and punctuation were tidied (Jalapeno -> Jalapeño).",
+  "_verify": [
+    "O2 Special Roll: the printed menu gives it the same description as the Dragon roll, so no description is shown until the owner confirms what goes in it.",
+    "Beer: Asahi and Kirin are printed as 6 | 9 under the menu's G | B (glass | bottle) heading; confirm the sizes.",
+    "Sake: printed with one price each and no size; add sizes (carafe, glass, bottle) if they matter."
+  ],
+  "updated": "2026-12",
+  "allergyNote": "Please tell us about any food allergies.",
+  "sections": [
+    {
+      "id": "appetizers",
+      "title": "Appetizers",
+      "jp": "前菜",
+      "photo": "tempura",
+      "groups": [
+        {
+          "items": [
+            {
+              "name": "Edamame",
+              "price": 8
+            },
+            {
+              "name": "Gyoza",
+              "description": "7 pieces",
+              "price": 10
+            },
+            {
+              "name": "Shrimp Tempura",
+              "price": 17
+            },
+            {
+              "name": "Vegetable Tempura",
+              "price": 16
+            },
+            {
+              "name": "Hamachi Kama",
+              "price": 17
+            },
+            {
+              "name": "Wakame",
+              "price": 11
+            },
+            {
+              "name": "House Salad",
+              "price": 8
+            },
+            {
+              "name": "Jalapeño Bomb",
+              "price": 15,
+              "photo": "jalapeno-bomb"
+            },
+            {
+              "name": "Deep Fried Calamari",
+              "price": 15,
+              "photo": "calamari"
+            },
+            {
+              "name": "Poke Tuna",
+              "price": 19
+            },
+            {
+              "name": "Steamed Rice",
+              "price": 4
+            },
+            {
+              "name": "Miso Soup",
+              "price": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sashimi",
+      "title": "Sashimi & Nigiri",
+      "jp": "刺身・握り",
+      "photo": "chirashi",
+      "groups": [
+        {
+          "title": "Sashimi",
+          "items": [
+            {
+              "name": "Chirashi",
+              "description": "Chef’s sashimi selection over sushi rice",
+              "price": 38.99,
+              "photo": "chirashi"
+            },
+            {
+              "name": "Salmon Sashimi",
+              "description": "10 pieces, served with salad and miso soup",
+              "price": 27.99
+            },
+            {
+              "name": "Hamachi Sashimi",
+              "description": "10 pieces, served with salad and miso soup",
+              "price": 29.99
+            }
+          ]
+        },
+        {
+          "title": "Nigiri",
+          "note": "2 pieces per order",
+          "items": [
+            {
+              "name": "Hamachi",
+              "price": 8.5
+            },
+            {
+              "name": "Salmon",
+              "price": 7.5
+            },
+            {
+              "name": "Unagi",
+              "price": 7.5
+            },
+            {
+              "name": "Saba",
+              "price": 7.5
+            },
+            {
+              "name": "Ebi",
+              "price": 7.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combos",
+      "title": "Sushi Combos",
+      "jp": "盛り合わせ",
+      "photo": "nigiri-combo",
+      "groups": [
+        {
+          "items": [
+            {
+              "name": "5 Nigiri & 5 Sashimi",
+              "price": 28
+            },
+            {
+              "name": "5 Nigiri with a California or Tuna roll",
+              "price": 24
+            },
+            {
+              "name": "9 pcs Nigiri",
+              "price": 26,
+              "photo": "nigiri-combo"
+            },
+            {
+              "name": "Torched Salmon",
+              "description": "4 pieces of torched salmon covered with spicy scallop and tobiko",
+              "price": 23
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bento",
+      "title": "Bento Boxes",
+      "jp": "弁当",
+      "photo": "bento",
+      "groups": [
+        {
+          "note": "Served with salad, 6 pieces of California roll, gyoza, rice and a croquette",
+          "items": [
+            {
+              "name": "Chicken Bento",
+              "price": 24
+            },
+            {
+              "name": "Salmon Bento",
+              "price": 26,
+              "photo": "bento"
+            },
+            {
+              "name": "Beef Bento",
+              "price": 26
+            },
+            {
+              "name": "Saba Bento",
+              "price": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "katsu",
+      "title": "Katsu Plate",
+      "jp": "カツ",
+      "photo": "katsu",
+      "groups": [
+        {
+          "note": "Served with salad, rice and miso soup",
+          "items": [
+            {
+              "name": "Chicken Katsu or Pork Katsu",
+              "price": 25,
+              "photo": "katsu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "donburi",
+      "title": "Donburi",
+      "jp": "丼",
+      "groups": [
+        {
+          "note": "Served with rice, salad and avocado",
+          "items": [
+            {
+              "name": "Sake Donburi",
+              "description": "Salmon",
+              "price": 34
+            },
+            {
+              "name": "Tekka Donburi",
+              "description": "Tuna",
+              "price": 34
+            },
+            {
+              "name": "Unagi Donburi",
+              "description": "Eel",
+              "price": 34
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noodles",
+      "title": "Udon & Ramen",
+      "jp": "うどん・ラーメン",
+      "photo": "ramen",
+      "groups": [
+        {
+          "items": [
+            {
+              "name": "Udon: beef, chicken or tofu",
+              "description": "Thick noodles, vegetables and egg",
+              "price": 18
+            },
+            {
+              "name": "Seafood Udon",
+              "description": "Thick noodles, vegetables and egg",
+              "price": 20
+            },
+            {
+              "name": "Tonkatsu Ramen",
+              "description": "Pork broth, chashu, egg and spinach",
+              "price": 18,
+              "photo": "ramen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "special-rolls",
+      "title": "Special Rolls",
+      "jp": "特製ロール",
+      "photo": "golden-gate",
+      "groups": [
+        {
+          "items": [
+            {
+              "name": "O2 Special Roll",
+              "price": 26
+            },
+            {
+              "name": "Dragon",
+              "description": "Fried shrimp and cucumber, topped with unagi and avocado",
+              "price": 18
+            },
+            {
+              "name": "Caterpillar",
+              "description": "Fried shrimp and cucumber, topped with avocado",
+              "price": 18,
+              "photo": "caterpillar"
+            },
+            {
+              "name": "Spicy Green",
+              "description": "Spicy tuna and cucumber, topped with wakame and tobiko",
+              "price": 18,
+              "photo": "spicy-green"
+            },
+            {
+              "name": "Garden Roll",
+              "description": "Spring mix and avocado, topped with kiwi and mango",
+              "price": 17
+            },
+            {
+              "name": "Golden Gate Roll",
+              "description": "California roll topped with salmon, hamachi and tobiko",
+              "price": 18,
+              "photo": "golden-gate"
+            },
+            {
+              "name": "Double Salmon",
+              "description": "Salmon and avocado, topped with salmon",
+              "price": 19
+            },
+            {
+              "name": "Double Hamachi",
+              "description": "Hamachi and avocado, topped with hamachi",
+              "price": 20
+            },
+            {
+              "name": "Rainbow",
+              "description": "California roll topped with assorted fish",
+              "price": 19,
+              "photo": "rainbow"
+            },
+            {
+              "name": "Fruit Punch",
+              "description": "Strawberry, spinach and cream cheese, topped with kiwi, mango and cantaloupe",
+              "price": 17
+            },
+            {
+              "name": "Super California",
+              "description": "California roll topped with tuna",
+              "price": 18
+            },
+            {
+              "name": "Nice",
+              "description": "Fried shrimp and crab, topped with tuna and eel",
+              "price": 19,
+              "photo": "nice-roll"
+            },
+            {
+              "name": "Shrimp Lover",
+              "description": "Fried shrimp and crab, topped with eel and shrimp",
+              "price": 19
+            },
+            {
+              "name": "GoGo",
+              "description": "Fried shrimp, spicy tuna, cucumber and avocado, topped with salmon, unagi and tuna",
+              "price": 19
+            },
+            {
+              "name": "49’ers",
+              "description": "California roll topped with salmon and lemon",
+              "price": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baked-fried",
+      "title": "Baked & Deep Fried Rolls",
+      "jp": "焼き・揚げ",
+      "groups": [
+        {
+          "items": [
+            {
+              "name": "Lion King",
+              "description": "Crab, avocado, baked salmon, tobiko, unagi sauce",
+              "price": 18
+            },
+            {
+              "name": "Bay Scallop",
+              "description": "Crab, avocado, baked scallop, tobiko, unagi sauce",
+              "price": 19
+            },
+            {
+              "name": "Fried California",
+              "description": "Avocado, crab, unagi sauce, spicy mayo",
+              "price": 14
+            },
+            {
+              "name": "Fried Philly",
+              "description": "Salmon, avocado, cream cheese, unagi sauce",
+              "price": 16
+            },
+            {
+              "name": "Fried Spicy Tuna",
+              "description": "Spicy tuna, cucumber, unagi sauce, spicy mayo",
+              "price": 15
+            },
+            {
+              "name": "Ninja Roll",
+              "description": "Unagi, avocado, cream cheese, jalapeño",
+              "price": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maki",
+      "title": "Maki Rolls",
+      "jp": "巻き寿司",
+      "groups": [
+        {
+          "items": [
+            {
+              "name": "California",
+              "description": "Avocado and crab",
+              "price": 9.5
+            },
+            {
+              "name": "Avocado",
+              "description": "Avocado roll with rice on the outside",
+              "price": 9
+            },
+            {
+              "name": "Kappa",
+              "description": "Cucumber roll with rice on the outside",
+              "price": 9
+            },
+            {
+              "name": "Philly",
+              "description": "Salmon, avocado and cream cheese",
+              "price": 12.5
+            },
+            {
+              "name": "Spicy Tuna",
+              "description": "Spicy tuna and cucumber, topped with spicy onion",
+              "price": 11.5
+            },
+            {
+              "name": "Tekka",
+              "description": "Tuna roll",
+              "price": 8.5
+            },
+            {
+              "name": "Sake",
+              "description": "Salmon roll",
+              "price": 8.5
+            },
+            {
+              "name": "Negihama",
+              "description": "Hamachi and scallion",
+              "price": 8.5
+            },
+            {
+              "name": "New York",
+              "description": "Avocado and ebi",
+              "price": 8.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "title": "Drinks",
+      "jp": "飲み物",
+      "groups": [
+        {
+          "title": "Beer",
+          "jp": "ビール",
+          "items": [
+            {
+              "name": "Asahi or Kirin",
+              "price": [
+                6,
+                9
+              ]
+            },
+            {
+              "name": "Kyoto Matcha IPA",
+              "price": 13
+            },
+            {
+              "name": "Kyoto White Yuzu",
+              "price": 13
+            }
+          ],
+          "note": "Where two prices are shown: glass / bottle"
+        },
+        {
+          "title": "Sake",
+          "jp": "日本酒",
+          "items": [
+            {
+              "name": "House Hot Sake",
+              "price": 9
+            },
+            {
+              "name": "Rei Junmai Daiginjo",
+              "price": 22
+            },
+            {
+              "name": "Premium Junmai Ginjo",
+              "price": 17
+            },
+            {
+              "name": "Nigori Silky",
+              "price": 15
+            },
+            {
+              "name": "Organic Nama Junmai",
+              "price": 17
+            },
+            {
+              "name": "Kubota Junmai Daiginjo",
+              "price": 31
+            }
+          ]
+        },
+        {
+          "title": "Wine",
+          "jp": "ワイン",
+          "items": [
+            {
+              "name": "Pinot Noir",
+              "price": [
+                13,
+                45
+              ]
+            },
+            {
+              "name": "Cabernet Sauvignon",
+              "price": [
+                13,
+                45
+              ]
+            },
+            {
+              "name": "Red Blend",
+              "price": [
+                10,
+                34
+              ]
+            },
+            {
+              "name": "Chardonnay",
+              "price": [
+                10,
+                34
+              ]
+            },
+            {
+              "name": "Sauvignon Blanc",
+              "price": [
+                10,
+                34
+              ]
+            },
+            {
+              "name": "Rosé",
+              "price": [
+                10,
+                34
+              ]
+            },
+            {
+              "name": "Pinot Grigio",
+              "price": [
+                13,
+                45
+              ]
+            },
+            {
+              "name": "Prosecco",
+              "price": 9
+            },
+            {
+              "name": "Plum Wine",
+              "price": 8
+            }
+          ],
+          "note": "Where two prices are shown: glass / bottle"
+        },
+        {
+          "title": "Wine Cocktails",
+          "jp": "カクテル",
+          "items": [
+            {
+              "name": "Purple Raindrop",
+              "price": 12
+            },
+            {
+              "name": "Margarita",
+              "price": 12
+            },
+            {
+              "name": "Espresso Martini",
+              "price": 12
+            }
+          ]
+        },
+        {
+          "title": "Soft Drinks",
+          "jp": "ソフトドリンク",
+          "items": [
+            {
+              "name": "Soda",
+              "description": "Coke, Diet Coke, Sprite or Sunkist",
+              "price": 3.5
+            },
+            {
+              "name": "Ramune",
+              "description": "Original or strawberry",
+              "price": 5
+            },
+            {
+              "name": "Creamy Soda",
+              "description": "Mango or melon",
+              "price": 5
+            },
+            {
+              "name": "Juice",
+              "description": "Apple, orange, cranberry or pineapple",
+              "price": 5
+            },
+            {
+              "name": "Sparkling Water",
+              "price": 5
+            },
+            {
+              "name": "Hot Green Tea",
+              "price": 3.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dessert",
+      "title": "Dessert",
+      "jp": "甘味",
+      "groups": [
+        {
+          "items": [
+            {
+              "name": "Cheesecake",
+              "description": "Mango or green tea",
+              "price": 5
+            },
+            {
+              "name": "Mochi Ice Cream",
+              "description": "Strawberry or green tea",
+              "price": 7
+            },
+            {
+              "name": "Tempura Ice Cream",
+              "description": "Fried green tea ice cream",
+              "price": 9
+            },
+            {
+              "name": "Crepe Cake",
+              "price": 11
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

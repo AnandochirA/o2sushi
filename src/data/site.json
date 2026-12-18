@@ -1,0 +1,82 @@
+{
+  "_note": "Single source of truth for the whole site. Address, hours and phone were checked against Yelp, Apple Maps, MapQuest, Uber Eats and the O2 Eatery website (December 2026). The DoorDash store was given by the owner's side. Anything listed in _verify must be confirmed with the owner before launch.",
+  "_verify": [
+    "Domain: the public address is not decided yet. Set SITE_URL in the Vercel project (e.g. https://o2sushi.com) once it is; until then Vercel's own address is used and kept out of search engines.",
+    "links.instagram / instagramMessage: @o2.sushi is printed on the paper menu but could not be opened from here; click it once.",
+    "links.facebook / facebookMessage: no O2 Sushi Facebook page was found; the Facebook buttons stay hidden while these are empty.",
+    "links.googleReviews / googleWriteReview: add the Google Maps place link once the listing shows O2 Sushi (the address was Sumo Sushi before, so some map apps may still show the old name).",
+    "reservations.maxParty / slotMinutes / lastSeatingMinutesBeforeClose / minLeadMinutes: sensible defaults, not owner-confirmed.",
+    "geo: left empty until confirmed; maps use the address instead."
+  ],
+  "name": "O2 Sushi",
+  "shortName": "O2 Sushi",
+  "tagline": "Japanese restaurant in Albany",
+  "description": "Sushi, rolls, sashimi, bento and ramen at 977 San Pablo Avenue in Albany. Dinner Wednesday to Sunday, 5 to 9 PM.",
+  "url": "",
+  "timezone": "America/Los_Angeles",
+  "address": {
+    "street": "977 San Pablo Ave",
+    "city": "Albany",
+    "region": "CA",
+    "postalCode": "94706",
+    "country": "US",
+    "neighborhood": "San Pablo Avenue"
+  },
+  "geo": null,
+  "phone": "+15109181676",
+  "phoneDisplay": "510-918-1676",
+  "email": "",
+  "cuisines": ["Japanese", "Sushi"],
+  "priceRange": "$$",
+  "links": {
+    "doordash": "https://www.doordash.com/store/52541183/",
+    "doordashPickup": "https://www.doordash.com/store/52541183/?pickup=true",
+    "instagram": "https://www.instagram.com/o2.sushi/",
+    "instagramHandle": "@o2.sushi",
+    "instagramMessage": "https://ig.me/m/o2.sushi",
+    "facebook": "",
+    "facebookMessage": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=O2+Sushi%2C+977+San+Pablo+Ave%2C+Albany%2C+CA+94706",
+    "appleMaps": "https://maps.apple.com/?q=O2+Sushi&address=977+San+Pablo+Ave,+Albany,+CA+94706",
+    "googleReviews": "",
+    "googleWriteReview": ""
+  },
+  "reservations": {
+    "enabled": true,
+    "days": ["wed", "thu", "fri"],
+    "walkInNote": "Saturdays and Sundays are walk-in only. No booking needed: just come by.",
+    "maxParty": 8,
+    "largePartyNote": "For 9 or more, please call us so we can plan your table.",
+    "slotMinutes": 15,
+    "lastSeatingMinutesBeforeClose": 45,
+    "bookAheadDays": 60,
+    "minLeadMinutes": 60,
+    "turnstileSiteKey": "",
+    "_turnstile": "Optional bot check. Put the Cloudflare Turnstile site key here and TURNSTILE_SECRET_KEY in the hosting settings; leave both empty to skip it."
+  },
+  "hours": {
+    "weekly": {
+      "sun": [{ "open": "17:00", "close": "21:00" }],
+      "mon": [],
+      "tue": [],
+      "wed": [{ "open": "17:00", "close": "21:00" }],
+      "thu": [{ "open": "17:00", "close": "21:00" }],
+      "fri": [{ "open": "17:00", "close": "21:00" }],
+      "sat": [{ "open": "17:00", "close": "21:00" }]
+    },
+    "special": []
+  },
+  "sister": {
+    "name": "O2 Eatery",
+    "line": "Breakfast and lunch from the same family, every day on Solano Avenue in Berkeley.",
+    "address": "1746 Solano Ave, Berkeley, CA 94707",
+    "hours": "Every day, 8 AM – 3 PM",
+    "url": "https://o2eatery.com"
+  },
+  "announcement": {
+    "text": "",
+    "href": "",
+    "startsAt": "",
+    "endsAt": ""
+  }
+}

@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import OrderCards from '../../components/OrderCards.astro';
+import Icon from '../../components/Icon.astro';
+import { siteData as site } from '../../lib/site-url.js';
+import menu from '../../data/menu.json';
+import { breadcrumbSchema } from '../../lib/schema.js';
+---
+<Base
+  title="Order online"
+  description={`Order ${site.name} for delivery or pickup on DoorDash: special rolls, sashimi, bento, katsu and ramen from San Pablo Ave, Albany.`}
+  bodyClass="page-order"
+  schema={[breadcrumbSchema(site, [{ name: 'Home', path: '/' }, { name: 'Order', path: '/order/' }])]}
+>
+  <PageHero
+    kicker="Order online"
+    title="Sushi <em>to go.</em>"
+    lead="Delivery and pickup are both on DoorDash, while we’re open."
+    jp="ご注文"
+    photo="bento"
+    photoAlt="Salmon bento in a red lacquer box with rice, California roll, gyoza and an orange slice"
+  />
+
+  <section class="order section theme-pine" aria-label="Ways to order">
+    <div class="container order__inner">
+      <OrderCards />
+      <div class="order__notes" data-reveal="up">
+        <p><Icon name="phone" size={18} /> <span>Questions about an order, or ordering for a group? Call <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>.</span></p>
+        <p><Icon name="leaf" size={18} /> <span>{menu.allergyNote} Add a note to your order or give us a call.</span></p>
+        <p><Icon name="arrow" size={18} /> <span>Prices and availability on DoorDash are set there and can differ from our <a class="link link--always" href="/menu/">menu</a>.</span></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .order { padding-top: clamp(3rem, 6vw, 5rem); }
+  .order__inner { display: grid; gap: 3rem; }
+  .order__notes { display: grid; gap: 0.9rem; max-width: 62ch; color: var(--fg-2); }
+  .order__notes p { display: flex; gap: 0.7rem; align-items: flex-start; }
+  .order__notes :global(svg) { flex: none; margin-top: 0.2em; color: var(--gold); }
+</style>

@@ -1,0 +1,40 @@
+---
+// Square-cut button: a second colour wipes across on hover and the label rolls up.
+// Renders <a> when href is given, otherwise <button>.
+import Icon from './Icon.astro';
+
+interface Props {
+  href?: string;
+  label: string;
+  variant?: 'gold' | 'ghost' | 'rice' | 'pine' | 'shu';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: 'arrow' | 'arrow-up-right' | 'phone' | 'pin' | 'calendar' | 'bag' | 'check' | 'instagram' | 'message' | null;
+  magnetic?: boolean;
+  external?: boolean;
+  class?: string;
+  type?: 'button' | 'submit';
+  [key: string]: unknown;
+}
+const {
+  href,
+  label,
+  variant = 'gold',
+  size = 'md',
+  icon = 'arrow',
+  magnetic = false,
+  external = false,
+  class: cls = '',
+  type = 'button',
+  ...rest
+} = Astro.props;
+const Tag = href ? 'a' : 'button';
+const classes = ['btn', variant !== 'gold' && `btn--${variant}`, size !== 'md' && `btn--${size}`, cls];
+const linkAttrs = href ? { href, ...(external ? { target: '_blank', rel: 'noopener' } : {}) } : { type };
+---
+<Tag class:list={classes} {...linkAttrs} data-magnetic={magnetic ? '0.3' : undefined} {...rest}>
+  <span class="btn__label" data-magnetic-inner={magnetic ? '' : undefined}>
+    <span data-text={label}>{label}</span>
+  </span>
+  {icon && <span class="btn__icon"><Icon name={icon} /></span>}
+  {external && <span class="sr-only">(opens in a new tab)</span>}
+</Tag>

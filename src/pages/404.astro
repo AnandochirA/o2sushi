@@ -1,0 +1,44 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import { photo } from '../lib/images';
+---
+<Base title="Page not found" noindex>
+  <section class="nf theme-night" aria-labelledby="nf-title">
+    <div class="nf__media" aria-hidden="true">
+      <Picture src={photo('special-roll')} formats={['avif', 'webp']} widths={[640, 1200]} sizes="100vw" alt="" loading="eager" />
+    </div>
+    <span class="nf__jp jp" aria-hidden="true" lang="ja">迷子</span>
+    <div class="container nf__inner">
+      <p class="kicker" data-reveal="up" data-immediate>Error 404</p>
+      <h1 id="nf-title" class="nf__title" data-split="lines" data-immediate>This page slipped<br /><em>off the plate.</em></h1>
+      <p class="lead" data-reveal="up" data-delay="0.25" data-immediate>It isn’t here any more, or never was. Everything else is one tap away.</p>
+      <div class="nf__actions" data-reveal="up" data-delay="0.35" data-immediate>
+        <Button href="/" label="Back home" />
+        <Button href="/menu/" label="See the menu" variant="ghost" icon={null} />
+        <Button href="/reserve/" label="Book a table" variant="ghost" icon={null} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    overflow: clip;
+    isolation: isolate;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    padding-block: calc(var(--header-h) + 3rem) var(--section);
+  }
+  .nf__media { position: absolute; inset: 0; z-index: -2; opacity: 0.35; }
+  .nf__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .nf::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--night) 15%, transparent 80%); }
+  .nf__jp { position: absolute; right: var(--gutter); top: calc(var(--header-h) + 2rem); writing-mode: vertical-rl; font-size: var(--step-2); color: var(--gold); }
+  .nf__inner { display: grid; gap: 1.5rem; justify-items: start; }
+  .nf__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(3.2rem, 1rem + 8vw, 9rem); line-height: 0.88; letter-spacing: -0.025em; }
+  .nf__title :global(em) { font-style: italic; font-weight: 400; color: var(--gold); }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+</style>

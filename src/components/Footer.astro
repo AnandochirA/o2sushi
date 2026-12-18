@@ -1,0 +1,164 @@
+---
+import Logo from './Logo.astro';
+import Seal from './Seal.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+import { hoursRows, dayRangeText } from '../lib/hours.js';
+
+const year = new Date().getFullYear();
+const hours = hoursRows(site.hours).sort((a, b) => Number(a.text === 'Closed') - Number(b.text === 'Closed'));
+const a = site.address;
+const bookDays = dayRangeText(site.reservations.days);
+---
+<footer class="site-footer theme-night" data-footer>
+  <div class="waves" aria-hidden="true"></div>
+  <span class="site-footer__ghost jp" aria-hidden="true" lang="ja">寿司</span>
+
+  <div class="container site-footer__inner">
+    <div class="site-footer__cta">
+      <p class="kicker" data-reveal="up">Dinner · Wednesday to Sunday</p>
+      <p class="site-footer__line" data-split="lines">Pull up a seat, <em>we’ll take it from here.</em></p>
+      <div class="site-footer__actions" data-reveal="up" data-delay="0.2">
+        <Button href="/reserve/" label="Book a table" icon="arrow" />
+        <Button href={site.links.doordash} label="Order on DoorDash" variant="ghost" icon="arrow-up-right" external />
+      </div>
+    </div>
+
+    <div class="rule" data-reveal="line"></div>
+
+    <div class="site-footer__grid">
+      <section class="site-footer__brand" aria-label={site.name}>
+        <a href="/" class="site-footer__logo" aria-label={`${site.name} home`}><Logo title={site.name} /></a>
+        <p class="muted">Sushi, rolls and Japanese dinners on San Pablo Avenue.</p>
+        <Seal />
+      </section>
+
+      <section aria-labelledby="f-visit">
+        <h2 id="f-visit" class="site-footer__h">Visit <span class="jp" aria-hidden="true" lang="ja">所在地</span></h2>
+        <address>
+          <a class="link" href={site.links.googleMaps} target="_blank" rel="noopener">
+            {a.street}<br />{a.city}, {a.region} {a.postalCode}<span class="sr-only"> (opens Google Maps in a new tab)</span>
+          </a>
+        </address>
+        <p class="site-footer__small"><a class="link link--always" href="/visit/">Directions &amp; hours</a></p>
+      </section>
+
+      <section aria-labelledby="f-hours">
+        <h2 id="f-hours" class="site-footer__h">Hours <span class="jp" aria-hidden="true" lang="ja">営業時間</span></h2>
+        <ul role="list" class="site-footer__list">
+          {hours.map((h) => <li><span>{h.label}</span> <span class="tnum">{h.text}</span></li>)}
+        </ul>
+        <p class="site-footer__small muted">Tables by request {bookDays}. Weekends are walk-in.</p>
+      </section>
+
+      <section aria-labelledby="f-contact">
+        <h2 id="f-contact" class="site-footer__h">Contact <span class="jp" aria-hidden="true" lang="ja">連絡先</span></h2>
+        <ul role="list" class="site-footer__list site-footer__list--links">
+          <li><a class="link" href={`tel:${site.phone}`}><Icon name="phone" size={18} /> {site.phoneDisplay}</a></li>
+          <li><a class="link" href={site.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={18} /> {site.links.instagramHandle}<span class="sr-only"> on Instagram (opens in a new tab)</span></a></li>
+          {site.links.facebook && <li><a class="link" href={site.links.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={18} /> Facebook<span class="sr-only"> (opens in a new tab)</span></a></li>}
+        </ul>
+      </section>
+
+      <section class="site-footer__sister" aria-labelledby="f-sister">
+        <h2 id="f-sister" class="site-footer__h">Our sister <span class="jp" aria-hidden="true" lang="ja">姉妹店</span></h2>
+        <a class="sister-card" href={site.sister.url}>
+          <strong>{site.sister.name}</strong>
+          <span>{site.sister.line}</span>
+          <span class="muted">{site.sister.hours}</span>
+          <span class="sister-card__go">Visit {site.sister.url.replace('https://', '')} <Icon name="arrow-up-right" size={16} /></span>
+        </a>
+      </section>
+    </div>
+
+    <div class="site-footer__base">
+      <p>© {year} {site.name}, {a.city}, California</p>
+      <p>Please tell us about any food allergies.</p>
+      <p><a class="link" href="/privacy/">Privacy &amp; accessibility</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { position: relative; overflow: clip; padding-top: var(--section); }
+  .site-footer .waves { opacity: 0.05; mask-image: linear-gradient(transparent, #000 60%); -webkit-mask-image: linear-gradient(transparent, #000 60%); }
+  .site-footer__ghost {
+    position: absolute;
+    right: -0.05em;
+    top: 0.2em;
+    writing-mode: vertical-rl;
+    font-size: clamp(10rem, 30vw, 28rem);
+    font-weight: 800;
+    line-height: 1;
+    color: color-mix(in oklab, var(--gold) 6%, transparent);
+    pointer-events: none;
+    user-select: none;
+  }
+  .site-footer__inner { position: relative; display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); }
+  .site-footer__cta { display: grid; gap: 1.4rem; justify-items: start; max-width: 60rem; }
+  .site-footer__line {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-5);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  .site-footer__line :global(em) { font-style: italic; font-weight: 400; color: var(--gold); }
+  .site-footer__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .site-footer__grid { display: grid; gap: 2.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  @media (min-width: 1100px) { .site-footer__grid { grid-template-columns: 1.3fr 1fr 1.15fr 1fr 1.35fr; } }
+  .site-footer__brand { display: grid; gap: 1.1rem; align-content: start; justify-items: start; }
+  .site-footer__brand :global(.seal) { --seal-size: 3.6rem; }
+  .site-footer__logo { display: block; width: 190px; }
+  .site-footer__h {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: var(--step--2);
+    font-weight: 650;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .site-footer__h .jp { font-size: 0.95em; letter-spacing: 0.1em; color: var(--fg-2); }
+  address { font-style: normal; font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; line-height: 1.25; }
+  .site-footer__small { margin-top: 0.9rem; font-size: var(--step--1); }
+  .site-footer__list { display: grid; gap: 0.45rem; }
+  .site-footer__list li { display: flex; justify-content: space-between; gap: 1rem; }
+  .site-footer__list--links li { justify-content: flex-start; }
+  .site-footer__list--links a { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .site-footer__list--links :global(svg) { color: var(--gold); }
+
+  .sister-card {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--line-gold);
+    text-decoration: none;
+    font-size: var(--step--1);
+    transition: background-color 400ms, box-shadow 400ms;
+  }
+  .sister-card strong { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; line-height: 1; color: var(--rice); }
+  .sister-card__go { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; color: var(--gold); font-weight: 650; }
+  .sister-card :global(svg) { transition: transform 450ms var(--ease-out); }
+  @media (hover: hover) {
+    .sister-card:hover { background: color-mix(in oklab, var(--gold) 8%, transparent); box-shadow: inset 0 0 0 1px var(--gold); }
+    .sister-card:hover :global(svg) { transform: translate(2px, -2px); }
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.6rem calc(1.6rem + var(--actionbar-h) * 0);
+    border-top: 1px solid var(--line-light);
+    font-size: var(--step--2);
+    letter-spacing: 0.04em;
+    color: var(--fg-2);
+  }
+</style>

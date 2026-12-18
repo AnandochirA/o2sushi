@@ -1,0 +1,55 @@
+---
+// Guest reviews from src/data/reviews.json, word for word. Hidden when there
+// are fewer than 3, so the page never shows an empty or padded section.
+import Button from './Button.astro';
+import site from '../data/site.json';
+import reviews from '../data/reviews.json';
+
+interface Review { quote: string; name: string; source?: string; url?: string }
+const items = reviews.items as Review[];
+const readHref = site.links.googleReviews || site.links.googleMaps;
+---
+{items.length >= 3 && (
+  <section class="reviews section theme-washi paper" aria-labelledby="reviews-title">
+    <div class="container">
+      <header class="reviews__head">
+        <p class="kicker" data-reveal="up">From our guests <span class="jp" aria-hidden="true" lang="ja">お客様の声</span></p>
+        <h2 id="reviews-title" class="h1" data-split="lines">In their <em>own words.</em></h2>
+      </header>
+      <ul role="list" class="reviews__list" data-stagger="0.1">
+        {items.map((r) => (
+          <li>
+            <figure class="review">
+              <blockquote><p>“{r.quote}”</p></blockquote>
+              <figcaption>
+                {r.name}{r.source && <span class="muted"> · {r.url ? <a class="link" href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}</span>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <div class="reviews__more" data-reveal="up">
+        <Button href={readHref} label="Read more on Google" variant="pine" icon="arrow-up-right" external />
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .reviews__head { display: grid; gap: 1.2rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .reviews__head .jp { letter-spacing: 0.1em; }
+  .reviews__list { display: grid; gap: 1.25rem; }
+  @media (min-width: 900px) { .reviews__list { grid-template-columns: repeat(3, 1fr); } }
+  .review {
+    display: grid;
+    gap: 1.25rem;
+    align-content: space-between;
+    height: 100%;
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    border-top: 2px solid var(--shu);
+    background: color-mix(in oklab, #fff 35%, transparent);
+  }
+  blockquote { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; line-height: 1.2; }
+  figcaption { font-weight: 650; font-size: var(--step--1); }
+  .reviews__more { margin-top: 2.5rem; }
+</style>

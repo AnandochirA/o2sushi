@@ -1,0 +1,333 @@
+---
+// The whole menu, transcribed from the restaurant's printed menu
+// (src/data/menu.json). Sticky category tabs with scroll-spy; on wide screens
+// the dishes we have photos of show a picture that follows the pointer.
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import menu from '../../data/menu.json';
+import { siteData as site, SITE_URL } from '../../lib/site-url.js';
+import { photo } from '../../lib/images';
+import { menuSchema, breadcrumbSchema } from '../../lib/schema.js';
+
+type Item = { name: string; description?: string; price: number | number[]; photo?: string };
+type Group = { title?: string; jp?: string; note?: string; items: Item[] };
+const sections = menu.sections as { id: string; title: string; jp: string; photo?: string; groups: Group[] }[];
+const price = (p: number | number[]) => [p].flat().map((v) => (Number.isInteger(v) ? String(v) : v.toFixed(2))).join(' / ');
+const priceLabel = (p: number | number[]) =>
+  Array.isArray(p) ? `$${price(p[0])} a glass, $${price(p[1])} a bottle` : `$${price(p)}`;
+const photoAlt: Record<string, string> = {
+  tempura: 'Shrimp and vegetable tempura with dipping sauce',
+  chirashi: 'Chirashi: assorted sashimi over sushi rice',
+  'nigiri-combo': 'Nine pieces of nigiri on a long plate',
+  bento: 'Salmon bento box',
+  katsu: 'Katsu plate with salad and rice',
+  ramen: 'Tonkatsu ramen',
+  'golden-gate': 'Golden Gate roll topped with salmon, hamachi and tobiko',
+  'jalapeno-bomb': 'Jalapeño Bomb',
+  calamari: 'Deep fried calamari with lemon',
+  caterpillar: 'Caterpillar roll covered in avocado',
+  'spicy-green': 'Spicy Green roll topped with seaweed salad',
+  rainbow: 'Rainbow roll topped with assorted fish',
+  'nice-roll': 'Nice roll topped with tuna and eel',
+};
+---
+<Base
+  title="Menu"
+  description={`The full ${site.name} menu: special rolls, maki, sashimi and nigiri, bento, katsu, donburi, udon and ramen, sake, beer and wine. Albany, CA.`}
+  bodyClass="page-menu"
+  schema={[menuSchema(site, menu, `${SITE_URL}/menu/`), breadcrumbSchema(site, [{ name: 'Home', path: '/' }, { name: 'Menu', path: '/menu/' }])]}
+>
+  <PageHero
+    kicker="The menu"
+    title="Everything <em>we serve.</em>"
+    lead={`Straight from our printed menu. Prices in US dollars. ${menu.allergyNote}`}
+    jp="お品書き"
+    photo="nigiri-combo"
+    photoAlt="Nine pieces of nigiri on a long ceramic plate"
+    photoPosition="50% 52%"
+  >
+    <Button href="/order/" label="Order for pickup or delivery" icon="bag" />
+  </PageHero>
+
+  <nav class="mtabs" aria-label="Menu sections" data-tabs>
+    <div class="container">
+      <ul role="list" class="mtabs__list" data-tabs-scroller>
+        {sections.map((s) => (
+          <li>
+            <a class="mtabs__link" href={`#${s.id}`} data-tab={s.id}>
+              <span class="jp" aria-hidden="true" lang="ja">{s.jp}</span>
+              <span>{s.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+
+  <div class="theme-washi paper mbody">
+    {sections.map((s, si) => {
+      const withPhotos = s.groups.flatMap((g) => g.items).filter((i) => i.photo);
+      return (
+        <section class="msec" id={s.id} aria-labelledby={`${s.id}-title`} data-msec>
+          <div class="container msec__grid">
+            <header class="msec__head">
+              <span class="msec__num tnum" aria-hidden="true">{String(si + 1).padStart(2, '0')}</span>
+              <span class="msec__jp jp" aria-hidden="true" lang="ja">{s.jp}</span>
+              <h2 id={`${s.id}-title`} class="msec__title" data-split="lines">{s.title}</h2>
+              {s.photo && (
+                <div class="msec__photo media" data-reveal="wipe">
+                  <Picture src={photo(s.photo)} formats={['avif', 'webp']} widths={[400, 640, 900]} sizes="(max-width: 959px) 100vw, 26vw" alt={photoAlt[s.photo] ?? ''} loading="lazy" />
+                </div>
+              )}
+            </header>
+
+            <div class="msec__groups" data-hover-reveal={withPhotos.length ? 'sparse' : undefined}>
+              {withPhotos.length > 0 && (
+                <div class="mframe" data-hover-frame aria-hidden="true">
+                  {withPhotos.map((i) => (
+                    <Picture src={photo(i.photo!)} formats={['avif', 'webp']} widths={[360]} sizes="280px" alt="" loading="lazy" />
+                  ))}
+                </div>
+              )}
+              {s.groups.map((g) => (
+                <div class="mgroup">
+                  {(g.title || g.note) && (
+                    <div class="mgroup__head">
+                      {g.title && (
+                        <h3 class="mgroup__title">
+                          {g.jp && <span class="jp" aria-hidden="true" lang="ja">{g.jp}</span>}
+                          {g.title}
+                        </h3>
+                      )}
+                      {g.note && <p class="mgroup__note">{g.note}</p>}
+                    </div>
+                  )}
+                  <ul role="list" class="mlist" data-stagger="0.04">
+                    {g.items.map((i) => {
+                      const k = withPhotos.indexOf(i);
+                      return (
+                        <li class:list={['mitem', i.photo && 'has-photo']} data-hover-item={i.photo ? String(k) : undefined}>
+                          <div class="mitem__line">
+                            <span class="mitem__name">{i.name}</span>
+                            <span class="mitem__dots" aria-hidden="true"></span>
+                            <span class="mitem__price tnum"><span aria-hidden="true">{price(i.price)}</span><span class="sr-only">{priceLabel(i.price)}</span></span>
+                          </div>
+                          {i.description && <p class="mitem__desc">{i.description}</p>}
+                          {i.photo && (
+                            <div class="mitem__thumb" aria-hidden="true">
+                              <Picture src={photo(i.photo)} formats={['avif', 'webp']} widths={[160, 240]} sizes="80px" alt="" loading="lazy" />
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })}
+
+    <div class="container mfoot">
+      <p class="mfoot__allergy"><Icon name="leaf" size={20} /> <span><strong>{menu.allergyNote}</strong> Menu and prices can change; the restaurant has the final word.</span></p>
+      <div class="mfoot__actions">
+        <Button href="/reserve/" label="Book a table" variant="pine" />
+        <Button href={site.links.doordash} label="Order on DoorDash" variant="ghost" icon="arrow-up-right" external />
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { onReady } from '../../scripts/ready.js';
+  import { gsap, ScrollTrigger, reduceMotion, lenis } from '../../scripts/motion.js';
+
+  const tabs = document.querySelector<HTMLElement>('[data-tabs]')!;
+  const scroller = tabs.querySelector<HTMLElement>('[data-tabs-scroller]')!;
+  const links = [...tabs.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+  let current = '';
+
+  function setActive(id: string, instant = false) {
+    if (id === current) return;
+    current = id;
+    for (const l of links) {
+      const on = l.dataset.tab === id;
+      l.classList.toggle('is-active', on);
+      if (on) l.setAttribute('aria-current', 'true');
+      else l.removeAttribute('aria-current');
+    }
+    const link = links.find((l) => l.dataset.tab === id);
+    if (!link) return;
+    // Keep the active tab in view on narrow screens.
+    const li = link.parentElement!;
+    const left = li.offsetLeft - (scroller.clientWidth - li.offsetWidth) / 2;
+    scroller.scrollTo({ left, behavior: instant || reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  // Jump to a section, landing below the sticky tabs.
+  const offset = () => -(tabs.offsetHeight + 16);
+  for (const l of links) {
+    l.addEventListener('click', (e) => {
+      const target = document.getElementById(l.dataset.tab!);
+      if (!target) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(target, { offset: offset(), duration: 1.2 });
+      else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+      history.replaceState(null, '', `#${target.id}`);
+      setActive(target.id);
+    });
+  }
+
+  onReady(() => {
+    for (const sec of document.querySelectorAll<HTMLElement>('[data-msec]')) {
+      ScrollTrigger.create({
+        trigger: sec,
+        start: 'top 40%',
+        end: 'bottom 40%',
+        onToggle: (self) => self.isActive && setActive(sec.id),
+      });
+    }
+    setActive(links[0].dataset.tab!, true);
+
+    // Arriving with #special-rolls etc. (from the home page tags): land below the tabs.
+    if (location.hash) {
+      const target = document.querySelector<HTMLElement>(location.hash);
+      if (target?.matches('[data-msec]')) {
+        const go = () => {
+          ScrollTrigger.refresh();
+          if (lenis) lenis.scrollTo(target, { offset: offset(), immediate: true, force: true });
+          else window.scrollTo(0, target.getBoundingClientRect().top + scrollY + offset());
+          setActive(target.id, true);
+        };
+        requestAnimationFrame(go);
+        // Fonts and images settle the layout a moment later.
+        document.fonts?.ready.then(() => requestAnimationFrame(go));
+      }
+    }
+  });
+</script>
+
+<style>
+  /* -------------------------------------------------------------- tabs */
+  .mtabs {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in oklab, var(--night) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 var(--line-gold);
+    color: var(--rice);
+    transition: top 700ms var(--ease-out);
+  }
+  /* While the site header is showing, sit just below it. */
+  :global(body:has(.site-header:not(.is-hidden).is-scrolled)) .mtabs { top: var(--header-h); }
+  .mtabs__list {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.55rem var(--gutter);
+  }
+  .mtabs__list::-webkit-scrollbar { display: none; }
+  .mtabs__link {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius);
+    font-size: var(--step--2);
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 300ms, color 300ms;
+  }
+  .mtabs__link .jp { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: none; color: var(--gold); transition: color 300ms; }
+  .mtabs__link.is-active { background: var(--gold); color: var(--night); }
+  .mtabs__link.is-active .jp { color: var(--night); }
+  @media (hover: hover) { .mtabs__link:not(.is-active):hover { background: color-mix(in oklab, var(--gold) 14%, transparent); } }
+
+  /* ----------------------------------------------------------- sections */
+  .mbody { padding-bottom: var(--section); }
+  .msec { padding-top: clamp(4rem, 9vw, 7.5rem); scroll-margin-top: 5rem; }
+  .msec + .msec .msec__grid { padding-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--line); }
+  .msec + .msec { padding-top: 0; }
+  .msec:first-child { padding-top: clamp(4rem, 9vw, 7.5rem); }
+  .msec__grid { display: grid; gap: 2rem 4rem; }
+  @media (min-width: 960px) {
+    .msec__grid { grid-template-columns: minmax(15rem, 0.8fr) 2fr; align-items: start; }
+    .msec__head { position: sticky; top: calc(var(--header-h) + 6.5rem); }
+  }
+  .msec__head { display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
+  .msec__num { font-size: var(--step--2); letter-spacing: 0.2em; color: var(--gold-deep); font-weight: 650; }
+  .msec__jp { font-size: var(--step-1); color: var(--shu-ink); }
+  .msec__title { font-family: var(--font-display); font-weight: 500; font-size: var(--step-4); line-height: 0.95; letter-spacing: -0.015em; }
+  .msec__photo { width: 100%; aspect-ratio: 4 / 3; margin-top: 1rem; }
+  @media (max-width: 959px) { .msec__photo { aspect-ratio: 16 / 9; } }
+
+  .msec__groups { position: relative; display: grid; gap: 3rem; }
+  .mgroup__head { display: grid; gap: 0.3rem; margin-bottom: 0.5rem; }
+  .mgroup__title { display: flex; align-items: baseline; gap: 0.75rem; font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; }
+  .mgroup__title .jp { font-size: 0.6em; color: var(--shu-ink); }
+  .mgroup__note { font-size: var(--step--1); color: var(--ink-2); font-style: italic; }
+
+  .mlist { display: grid; }
+  .mitem { position: relative; display: grid; gap: 0.2rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  .mitem__line { display: flex; align-items: baseline; gap: 0.6rem; }
+  .mitem__name { font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; line-height: 1.15; }
+  .mitem__dots { flex: 1; min-width: 1.25rem; border-bottom: 1px dotted color-mix(in oklab, var(--ink) 35%, transparent); translate: 0 -0.28em; }
+  .mitem__price { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; white-space: nowrap; }
+  .mitem__desc { max-width: 52ch; font-size: var(--step--1); color: var(--ink-2); }
+  .mitem.has-photo .mitem__name::after {
+    content: '';
+    display: inline-block;
+    width: 0.42em;
+    height: 0.42em;
+    margin-left: 0.45em;
+    background: var(--shu);
+    rotate: 45deg;
+    vertical-align: 0.18em;
+  }
+  .mitem__thumb { display: none; }
+  /* Phones: dishes with a photo show it beside the text. */
+  @media (max-width: 959px), (hover: none) {
+    .mitem.has-photo { grid-template-columns: 1fr 80px; column-gap: 1rem; align-items: center; }
+    .mitem.has-photo .mitem__line, .mitem.has-photo .mitem__desc { grid-column: 1; }
+    .mitem__thumb { display: block; grid-column: 2; grid-row: 1 / span 2; width: 80px; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; }
+    .mitem__thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+    .mitem.has-photo .mitem__name::after { display: none; }
+  }
+
+  /* Wide screens with a mouse: the photo follows the pointer. */
+  .mframe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    width: 260px;
+    aspect-ratio: 4 / 3;
+    margin: -100px 0 0 -130px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    box-shadow: 0 30px 60px -20px rgb(13 32 28 / 0.55);
+  }
+  .mframe :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  @media (max-width: 959px), (hover: none) { .mframe { display: none; } }
+
+  /* -------------------------------------------------------------- foot */
+  .mfoot { display: grid; gap: 1.5rem; justify-items: start; margin-top: clamp(4rem, 8vw, 6rem); padding-top: 2rem; border-top: 2px solid var(--shu); }
+  .mfoot__allergy { display: flex; gap: 0.75rem; align-items: flex-start; max-width: 60ch; }
+  .mfoot__allergy :global(svg) { flex: none; color: var(--shu-ink); margin-top: 0.15em; }
+  .mfoot__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+</style>

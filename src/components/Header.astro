@@ -1,0 +1,213 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import OpenStatus from './OpenStatus.astro';
+import site from '../data/site.json';
+import { hoursRows } from '../lib/hours.js';
+
+const path = Astro.url.pathname;
+// jp: shown when a link is hovered (decorative, hidden from screen readers).
+const nav = [
+  { href: '/menu/', label: 'Menu', jp: 'お品書き' },
+  { href: '/order/', label: 'Order', jp: 'ご注文' },
+  { href: '/reserve/', label: 'Book', jp: 'ご予約' },
+  { href: '/visit/', label: 'Visit', jp: 'アクセス' },
+  { href: '/contact/', label: 'Contact', jp: 'お問い合わせ' },
+];
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+const hours = hoursRows(site.hours).filter((h) => h.text !== 'Closed');
+---
+<header class="site-header" data-header>
+  <div class="site-header__inner container">
+    <a class="site-header__logo" href="/" aria-label={`${site.name} home`}>
+      <Logo title={site.name} />
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul role="list">
+        {nav.map((n) => (
+          <li>
+            <a class="site-nav__link" href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
+              <span class="roll"><span>{n.label}</span><span class="roll__jp jp" aria-hidden="true" lang="ja">{n.jp}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="site-header__end">
+      <OpenStatus class="site-header__status" />
+      <Button href="/reserve/" label="Book a table" size="sm" icon={null} class="site-header__cta" />
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+        <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu-overlay theme-night" id="site-menu" hidden data-lenis-prevent>
+  <div class="waves" aria-hidden="true"></div>
+  <div class="menu-overlay__inner container">
+    <nav aria-label="Mobile">
+      <ul role="list" class="menu-overlay__nav">
+        <li><a href="/" aria-current={path === '/' ? 'page' : undefined}><span>Home</span><span class="jp" aria-hidden="true" lang="ja">ホーム</span></a></li>
+        {nav.map((n) => (
+          <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}><span>{n.label === 'Book' ? 'Book a table' : n.label}</span><span class="jp" aria-hidden="true" lang="ja">{n.jp}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-overlay__info">
+      <OpenStatus />
+      <p>
+        <a class="link link--always" href={site.links.googleMaps} target="_blank" rel="noopener">{site.address.street}, {site.address.city}</a><br />
+        {hours.map((h) => <span>{h.label}, {h.text}</span>)}
+      </p>
+      <p><a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a></p>
+      <div class="menu-overlay__order">
+        <Button href={site.links.doordash} label="Order on DoorDash" size="sm" icon="arrow-up-right" external />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: var(--header-h);
+    color: var(--rice);
+    transition: transform 700ms var(--ease-out), background-color 400ms, box-shadow 400ms;
+  }
+  :global(.site-header.is-scrolled) {
+    background: color-mix(in oklab, var(--night) 84%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 1px 0 var(--line-gold);
+  }
+  :global(.site-header.is-hidden) { transform: translateY(-110%); }
+  :global(html.menu-open) .site-header {
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transform: none;
+  }
+
+  .site-header__inner {
+    height: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .site-header__logo { display: block; width: clamp(132px, 11vw, 162px); border-radius: 2px; }
+
+  .site-nav { justify-self: center; }
+  .site-nav ul { display: flex; gap: clamp(1.25rem, 2.4vw, 2.6rem); }
+  .site-nav__link {
+    position: relative;
+    display: block;
+    padding-block: 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  /* The English label rolls up to show its Japanese name. */
+  .roll { position: relative; display: block; overflow: hidden; height: 1.6em; line-height: 1.6em; }
+  .roll > span { display: block; text-align: center; transition: transform 600ms var(--ease-out); }
+  .roll__jp { color: var(--gold); letter-spacing: 0.12em; font-size: 0.95em; white-space: nowrap; }
+  @media (hover: hover) {
+    .site-nav__link:hover .roll > span { transform: translateY(-100%); }
+  }
+  .site-nav__link:focus-visible .roll > span { transform: translateY(-100%); }
+  .site-nav__link::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 5px;
+    height: 5px;
+    background: var(--shu);
+    transform: translateX(-50%) rotate(45deg) scale(0);
+    transition: transform 400ms var(--ease-out);
+  }
+  .site-nav__link[aria-current='page']::after { transform: translateX(-50%) rotate(45deg) scale(1); }
+
+  .site-header__end { display: flex; align-items: center; gap: 0.9rem; justify-self: end; }
+
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--line-gold);
+  }
+  .menu-toggle__bars { position: relative; width: 20px; height: 10px; }
+  .menu-toggle__bars span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 500ms var(--ease-out), top 500ms var(--ease-out);
+  }
+  .menu-toggle__bars span:first-child { top: 0; }
+  .menu-toggle__bars span:last-child { top: calc(100% - 1.5px); width: 70%; }
+  :global(html.menu-open) .menu-toggle__bars span:first-child { top: calc(50% - 0.75px); transform: rotate(45deg); }
+  :global(html.menu-open) .menu-toggle__bars span:last-child { top: calc(50% - 0.75px); width: 100%; transform: rotate(-45deg); }
+
+  @media (max-width: 1199px) { .site-header__end :global(.site-header__status) { display: none; } }
+  @media (max-width: 959px) {
+    .site-nav { display: none; }
+    .menu-toggle { display: grid; }
+    .site-header__inner { grid-template-columns: auto 1fr auto; }
+  }
+  @media (max-width: 420px) { .site-header__end :global(.site-header__cta) { display: none; } }
+
+  /* --------------------------------------------------- mobile menu */
+  /* Drops down like a noren curtain being let down. */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    overflow-y: auto;
+    padding: calc(var(--header-h) + 1.5rem) 0 2rem;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 800ms var(--ease-in-out);
+  }
+  :global(html.menu-open) .menu-overlay { clip-path: inset(0 0 0 0); }
+  .menu-overlay__inner { position: relative; display: grid; gap: 2.5rem; min-height: 100%; align-content: space-between; }
+  .menu-overlay__nav { display: grid; }
+  .menu-overlay__nav li { border-bottom: 1px solid var(--line-light); }
+  .menu-overlay__nav a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.65rem;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.2rem, 9.5vw, 3.6rem);
+    line-height: 1.05;
+    opacity: 0;
+    transform: translateY(-0.6em);
+    transition: opacity 600ms var(--ease-out), transform 800ms var(--ease-out);
+  }
+  .menu-overlay__nav .jp { font-size: 0.85rem; color: var(--gold); }
+  .menu-overlay__nav a[aria-current='page'] > span:first-child { font-style: italic; color: var(--gold); }
+  :global(html.menu-open) .menu-overlay__nav a { opacity: 1; transform: none; }
+  :global(html.menu-open) .menu-overlay__nav li:nth-child(1) a { transition-delay: 220ms; }
+  :global(html.menu-open) .menu-overlay__nav li:nth-child(2) a { transition-delay: 260ms; }
+  :global(html.menu-open) .menu-overlay__nav li:nth-child(3) a { transition-delay: 300ms; }
+  :global(html.menu-open) .menu-overlay__nav li:nth-child(4) a { transition-delay: 340ms; }
+  :global(html.menu-open) .menu-overlay__nav li:nth-child(5) a { transition-delay: 380ms; }
+  :global(html.menu-open) .menu-overlay__nav li:nth-child(6) a { transition-delay: 420ms; }
+  .menu-overlay__info { display: grid; gap: 1rem; justify-items: start; font-size: var(--step--1); color: var(--fg-2); }
+  .menu-overlay__info p span { display: block; }
+  .menu-overlay__order { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+</style>

@@ -1,0 +1,790 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import Seal from '../components/Seal.astro';
+import Noren from '../components/Noren.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import HoursTable from '../components/HoursTable.astro';
+import OrderCards from '../components/OrderCards.astro';
+import Reviews from '../components/Reviews.astro';
+import site from '../data/site.json';
+import menu from '../data/menu.json';
+import { photo } from '../lib/images';
+import { bookableTimes, formatTime, dayRangeText, DAY_KEYS } from '../lib/hours.js';
+
+type Item = { name: string; description?: string; price: number | number[]; photo?: string };
+const section = (id: string) => menu.sections.find((s) => s.id === id)!;
+const items = (id: string) => section(id).groups.flatMap((g) => g.items as Item[]);
+const price = (p: number | number[]) => [p].flat().map((v) => (Number.isInteger(v) ? String(v) : v.toFixed(2))).join(' / ');
+
+// Five special rolls whose photos were matched to the printed menu with confidence.
+const signature = ['Golden Gate Roll', 'Rainbow', 'Spicy Green', 'Caterpillar', 'Nice'].map(
+  (n) => items('special-rolls').find((i) => i.name === n)!,
+);
+const rollAlt: Record<string, string> = {
+  'golden-gate': 'Golden Gate roll: California roll topped with salmon, hamachi and tobiko, on a green ceramic plate',
+  rainbow: 'Rainbow roll topped with salmon, tuna, white fish, shrimp and avocado',
+  'spicy-green': 'Spicy Green roll topped with wakame seaweed salad and tobiko',
+  caterpillar: 'Caterpillar roll covered in sliced avocado, with fried shrimp tails at the ends',
+  'nice-roll': 'Nice roll topped with tuna and grilled eel',
+};
+const sake = section('drinks').groups.find((g) => g.title === 'Sake')!.items as Item[];
+const openDays = DAY_KEYS.filter((k) => (site.hours.weekly as Record<string, unknown[]>)[k].length);
+const openRange = dayRangeText(['wed', 'thu', 'fri', 'sat', 'sun'].filter((k) => openDays.includes(k)));
+const slot = (site.hours.weekly as Record<string, { open: string; close: string }[]>).wed[0];
+const bookDays = dayRangeText(site.reservations.days);
+const seatings = bookableTimes(site.hours, site.timezone, '2030-01-09', {
+  step: site.reservations.slotMinutes,
+  lastSeating: site.reservations.lastSeatingMinutesBeforeClose,
+  minLead: 0,
+  now: new Date(0),
+});
+const story =
+  'From the family behind O2 Eatery on Solano Avenue: our sushi dinners now have a home of their own in Albany. Rolls and sashimi, bento boxes and bowls of ramen, with sake and Japanese beer alongside.';
+const kitchen = [
+  { img: 'bento', jp: '弁当', name: 'Bento Box', text: 'Salad, six pieces of California roll, gyoza, rice and a croquette, with chicken, salmon, beef or saba.', from: 24, href: '/menu/#bento', alt: 'Salmon bento in a red lacquer box with rice, California roll, gyoza and an orange slice' },
+  { img: 'ramen', jp: 'ラーメン', name: 'Tonkatsu Ramen', text: 'Pork broth, chashu, egg and spinach.', from: 18, href: '/menu/#noodles', alt: 'Tonkatsu ramen in a blue bowl with chashu, a soft egg, spinach and fish cake' },
+  { img: 'katsu', jp: 'カツ', name: 'Katsu Plate', text: 'Chicken or pork katsu with salad, rice and miso soup.', from: 25, href: '/menu/#katsu', alt: 'Katsu plate on a black tray with salad, rice and tempura vegetables' },
+];
+---
+<Base title={site.name} intro bodyClass="page-home">
+  <Noren slot="before" />
+
+  <!-- ============================================================ HERO -->
+  <section class="hero theme-night" data-hero aria-labelledby="hero-title">
+    <div class="hero__media" data-hero-media>
+      <Picture
+        src={photo('spread')}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1400, 2000]}
+        sizes="100vw"
+        alt="Special rolls, ramen and tempura from O2 Sushi laid out on a wooden table"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="hero__dark" aria-hidden="true" data-hero-dark></div>
+
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <p class="kicker" data-reveal="up" data-immediate>Japanese restaurant · Albany, CA</p>
+        <h1 id="hero-title" class="hero__title" data-split="lines" data-immediate>Sushi<br /><em>after five.</em></h1>
+        <p class="hero__lead" data-reveal="up" data-delay="0.3" data-immediate>
+          Rolls, sashimi, bento and ramen on San Pablo Avenue. Dinner {openRange}, {formatTime(slot.open)} to {formatTime(slot.close)}.
+        </p>
+        <div class="hero__ctas" data-hero-ctas data-reveal="up" data-delay="0.42" data-immediate>
+          <Button href="/reserve/" label="Book a table" size="lg" />
+          <Button href="/menu/" label="See the menu" variant="ghost" size="lg" icon={null} />
+        </div>
+      </div>
+      <div class="hero__side" data-reveal="fade" data-delay="0.7" data-immediate>
+        <span class="hero__jp jp vtext" aria-hidden="true" lang="ja">寿司と夕餉</span>
+        <Seal />
+      </div>
+    </div>
+
+    <div class="container hero__bar" data-reveal="fade" data-delay="0.6" data-immediate>
+      <OpenStatus />
+      <a class="link" href={site.links.googleMaps} target="_blank" rel="noopener"><Icon name="pin" size={18} /> {site.address.street}, {site.address.city}<span class="sr-only"> (opens Google Maps in a new tab)</span></a>
+      <a class="link" href={`tel:${site.phone}`}><Icon name="phone" size={18} /> {site.phoneDisplay}</a>
+      <a class="link" href={site.links.doordash} target="_blank" rel="noopener"><Icon name="bag" size={18} /> Order on DoorDash<span class="sr-only"> (opens in a new tab)</span></a>
+    </div>
+  </section>
+
+  <!-- =========================================================== STORY -->
+  <section class="story section theme-washi paper" aria-labelledby="story-title">
+    <div class="container story__grid">
+      <span class="story__jp jp vtext" aria-hidden="true" lang="ja" data-reveal="fade">いらっしゃいませ</span>
+      <div class="story__body">
+        <p class="kicker" data-reveal="up">The O2 family</p>
+        <h2 id="story-title" class="sr-only">About O2 Sushi</h2>
+        <p class="story__text" data-scrub-words aria-hidden="true">{story}</p>
+        <p class="sr-only">{story}</p>
+        <ul class="story__facts" role="list" data-stagger="0.1">
+          <li><strong class="tnum" data-count={items('special-rolls').length}>{items('special-rolls').length}</strong><span>special rolls</span></li>
+          <li><strong class="tnum" data-count={sake.length}>{sake.length}</strong><span>sakes, hot to daiginjo</span></li>
+          <li><strong class="tnum" data-count={openDays.length}>{openDays.length}</strong><span>dinners a week</span></li>
+        </ul>
+      </div>
+      <figure class="story__media">
+        <div class="media" data-reveal="wipe">
+          <Picture src={photo('chirashi')} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(max-width: 899px) 100vw, 36vw" alt="Chirashi: a bowl of assorted sashimi over sushi rice with seaweed salad and lemon" loading="lazy" />
+        </div>
+        <figcaption>Chirashi · chef’s sashimi over sushi rice</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================================================== SPECIAL ROLLS -->
+  <section class="rolls section theme-pine" aria-labelledby="rolls-title" data-rolls>
+    <div class="container">
+      <header class="rolls__head">
+        <p class="kicker" data-reveal="up">Signature rolls <span class="jp" aria-hidden="true" lang="ja">特製ロール</span></p>
+        <h2 id="rolls-title" class="h1" data-split="lines">Special <em>rolls.</em></h2>
+        <p class="lead" data-reveal="up" data-delay="0.15">There are {items('special-rolls').length} on the menu. Here are five to start with.</p>
+      </header>
+
+      <div class="rolls__grid">
+        <div class="rolls__stage" aria-hidden="true" data-rolls-stage>
+          {signature.map((r, i) => (
+            <div class:list={['rolls__frame', i === 0 && 'is-active']} data-rolls-frame={i}>
+              <Picture src={photo(r.photo!)} formats={['avif', 'webp']} widths={[700, 1100, 1500]} sizes="48vw" alt="" loading="lazy" />
+            </div>
+          ))}
+          <p class="rolls__count tnum"><span data-rolls-index>01</span> / {String(signature.length).padStart(2, '0')}</p>
+        </div>
+
+        <ol class="rolls__list" role="list">
+          {signature.map((r, i) => (
+            <li class:list={['roll', i === 0 && 'is-active']} data-rolls-item={i}>
+              <div class="roll__media media">
+                <Picture src={photo(r.photo!)} formats={['avif', 'webp']} widths={[480, 800, 1100]} sizes="(max-width: 959px) 100vw, 1px" alt={rollAlt[r.photo!]} loading="lazy" />
+              </div>
+              <span class="roll__num tnum" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="roll__name">{r.name}</h3>
+              <p class="roll__desc">{r.description}</p>
+              <p class="roll__price tnum"><span class="sr-only">Price: </span>${price(r.price)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="rolls__more" data-reveal="up">
+        <Button href="/menu/#special-rolls" label={`All ${items('special-rolls').length} special rolls`} variant="ghost" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== MENU TAGS -->
+  <section class="fuda section theme-night" aria-labelledby="fuda-title">
+    <div class="container fuda__head">
+      <p class="kicker" data-reveal="up">The menu <span class="jp" aria-hidden="true" lang="ja">お品書き</span></p>
+      <h2 id="fuda-title" class="h1" data-split="lines">The whole menu, <em>at a glance.</em></h2>
+      <p class="lead" data-reveal="up" data-delay="0.15">From edamame to Kubota daiginjo. Pick a tag to go straight there.</p>
+    </div>
+    <div class="fuda__rail">
+      <div class="container">
+        <ul class="fuda__list" role="list" data-fuda data-lenis-prevent>
+          {menu.sections.map((s) => (
+            <li>
+              <a class="fuda-tag" href={`/menu/#${s.id}`}>
+                <span class="fuda-tag__jp jp" aria-hidden="true" lang="ja">{s.jp}</span>
+                <span class="fuda-tag__en">{s.title}</span>
+                <span class="fuda-tag__n tnum">{items(s.id).length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== KITCHEN -->
+  <section class="kitchen section theme-washi paper" aria-labelledby="kitchen-title">
+    <div class="container">
+      <header class="kitchen__head">
+        <p class="kicker" data-reveal="up">From the kitchen <span class="jp" aria-hidden="true" lang="ja">料理</span></p>
+        <h2 id="kitchen-title" class="h1" data-split="lines">Not only <em>sushi.</em></h2>
+        <p class="lead" data-reveal="up" data-delay="0.15">Bento boxes, katsu, donburi, udon and ramen for the table that wants something warm.</p>
+      </header>
+      <ul class="kitchen__list" role="list">
+        {kitchen.map((k, i) => (
+          <li class="dish" data-reveal="up" data-delay={String(i * 0.12)}>
+            <a href={k.href} class="dish__link">
+              <div class="dish__media media">
+                <Picture src={photo(k.img)} formats={['avif', 'webp']} widths={[480, 760, 1000]} sizes="(max-width: 899px) 100vw, 31vw" alt={k.alt} loading="lazy" />
+              </div>
+              <div class="dish__body">
+                <span class="dish__jp jp" aria-hidden="true" lang="ja">{k.jp}</span>
+                <h3 class="dish__name">{k.name}</h3>
+                <p class="dish__text">{k.text}</p>
+                <p class="dish__price tnum">{k.img === 'bento' ? 'From ' : ''}${k.from}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================== SAKE -->
+  <section class="sake section theme-night" aria-labelledby="sake-title">
+    <span class="sake__ghost jp" aria-hidden="true" lang="ja">酒</span>
+    <div class="container sake__grid">
+      <div class="sake__intro">
+        <p class="kicker" data-reveal="up">To drink <span class="jp" aria-hidden="true" lang="ja">日本酒</span></p>
+        <h2 id="sake-title" class="h1" data-split="lines">Sake, <em>beer &amp; plum wine.</em></h2>
+        <p class="lead" data-reveal="up" data-delay="0.15">
+          House hot sake to Kubota daiginjo, Kyoto craft beer, wine by the glass and a short list of wine cocktails.
+        </p>
+        <div data-reveal="up" data-delay="0.25"><Button href="/menu/#drinks" label="All drinks" variant="ghost" /></div>
+      </div>
+      <ul class="sake__list" role="list" data-stagger="0.07">
+        {sake.map((s) => (
+          <li>
+            <span class="sake__name">{s.name}</span>
+            <span class="sake__dots" aria-hidden="true"></span>
+            <span class="sake__price tnum">{price(s.price)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================== BOOK & ORDER -->
+  <section class="plan section theme-pine" aria-labelledby="plan-title">
+    <div class="container">
+      <h2 id="plan-title" class="sr-only">Book a table or order</h2>
+      <div class="plan__grid">
+        <div class="plan__book">
+          <p class="kicker" data-reveal="up">Book a table <span class="jp" aria-hidden="true" lang="ja">ご予約</span></p>
+          <p class="plan__title h2" data-split="lines">{bookDays.replace(' to ', '–')}, <em>by request.</em></p>
+          <p class="muted" data-reveal="up" data-delay="0.1">
+            Pick a day and we’ll text you to confirm. Seating from {formatTime(seatings[0])} to {formatTime(seatings[seatings.length - 1])}. {site.reservations.walkInNote}
+          </p>
+
+          <form class="quickbook" action="/reserve/" method="get" data-quickbook data-reveal="up" data-delay="0.2">
+            <fieldset>
+              <legend class="field-label">Day</legend>
+              <div class="quickbook__days" data-quickbook-days>
+                <label class="quickbook__nojs">
+                  <span class="sr-only">Date</span>
+                  <input type="date" name="date" class="quickbook__date" />
+                </label>
+              </div>
+            </fieldset>
+            <div class="quickbook__row">
+              <label class="field-label" for="qb-party">Guests</label>
+              <div class="stepper">
+                <button type="button" class="stepper__btn" data-step="-1" aria-label="Fewer guests" aria-controls="qb-party"><Icon name="minus" size={20} /></button>
+                <input id="qb-party" name="party" type="number" inputmode="numeric" min="1" max={site.reservations.maxParty} value="2" class="stepper__input tnum" />
+                <button type="button" class="stepper__btn" data-step="1" aria-label="More guests" aria-controls="qb-party"><Icon name="plus" size={20} /></button>
+              </div>
+            </div>
+            <Button label="Choose a time" type="submit" class="quickbook__go" />
+          </form>
+        </div>
+
+        <div class="plan__order">
+          <p class="kicker" data-reveal="up">Order <span class="jp" aria-hidden="true" lang="ja">ご注文</span></p>
+          <p class="plan__title h2" data-split="lines">Sushi <em>at home.</em></p>
+          <p class="muted" data-reveal="up" data-delay="0.1">Delivery or pickup through DoorDash, during opening hours.</p>
+          <OrderCards compact />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Reviews />
+
+  <!-- ===================================================== VISIT -->
+  <section class="visit section theme-washi paper" aria-labelledby="visit-title">
+    <div class="container visit__grid">
+      <div class="visit__where">
+        <p class="kicker" data-reveal="up">Find us <span class="jp" aria-hidden="true" lang="ja">アクセス</span></p>
+        <h2 id="visit-title" class="visit__address" data-split="lines">{site.address.street}<br /><em>{site.address.city}, {site.address.region} {site.address.postalCode}</em></h2>
+        <div class="visit__actions" data-reveal="up" data-delay="0.15">
+          <Button href={site.links.googleMaps} label="Google Maps" variant="pine" icon="arrow-up-right" external />
+          <Button href={site.links.appleMaps} label="Apple Maps" variant="ghost" icon="arrow-up-right" external />
+        </div>
+        <p class="visit__phone" data-reveal="up" data-delay="0.2">
+          <Icon name="phone" size={18} /> <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
+        </p>
+      </div>
+      <div class="visit__hours" data-reveal="up" data-delay="0.1">
+        <div class="visit__hours-head">
+          <h3 class="field-label">Opening hours</h3>
+          <OpenStatus />
+        </div>
+        <HoursTable />
+        <p class="muted visit__note">Tables by request {bookDays}. Saturdays and Sundays are walk-in.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== SISTER -->
+  <section class="sister theme-night" aria-labelledby="sister-title">
+    <div class="container">
+      <a class="sister__link" href={site.sister.url}>
+        <span class="kicker">In the mornings <span class="jp" aria-hidden="true" lang="ja">姉妹店</span></span>
+        <span class="sister__row">
+          <span id="sister-title" class="sister__name">{site.sister.name}</span>
+          <span class="sister__line">{site.sister.line} {site.sister.hours}, {site.sister.address}.</span>
+          <span class="sister__go" aria-hidden="true"><Icon name="arrow-up-right" size={28} /></span>
+        </span>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onReady } from '../scripts/ready.js';
+  import { gsap, ScrollTrigger, playImmediate, reduceMotion } from '../scripts/motion.js';
+  import site from '../data/site.json';
+  import { zonedParts, addDays, dowOf, DAY_SHORT } from '../lib/hours.js';
+  import { reservableTimes } from '../lib/reservation.js';
+
+  const root = document.documentElement;
+
+  /* The noren parts, the room lights up, the headline rises. */
+  function heroIntro() {
+    const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+    const dark = hero.querySelector<HTMLElement>('[data-hero-dark]')!;
+    const hasIntro = root.classList.contains('intro');
+    const start = hasIntro ? 1.15 : 0.1;
+
+    if (hasIntro) {
+      try { sessionStorage.setItem('o2s-intro', '1'); } catch {}
+      const noren = document.querySelector<HTMLElement>('[data-noren]')!;
+      const left = noren.querySelector('.noren__panel--l');
+      const right = noren.querySelector('.noren__panel--r');
+      gsap.timeline({ onComplete: () => root.classList.remove('intro') })
+        .from(noren.querySelectorAll('.noren__char'), { autoAlpha: 0, y: 30, duration: 0.8, stagger: 0.12, ease: 'power3.out' })
+        .from(noren.querySelector('.noren__seal'), { scale: 1.6, autoAlpha: 0, rotate: 12, duration: 0.5, ease: 'back.out(2.2)' }, 0.35)
+        // A breeze: the cloth sways before it is pushed aside.
+        .to([left, right], { skewX: (i) => (i ? -2.5 : 2.5), duration: 0.35, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0.55)
+        .to(noren.querySelector('.noren__seal'), { autoAlpha: 0, scale: 0.8, duration: 0.3 }, 0.85)
+        .to(left, { xPercent: -104, skewX: 6, duration: 1.1, ease: 'expo.inOut' }, 0.9)
+        .to(right, { xPercent: 104, skewX: -6, duration: 1.1, ease: 'expo.inOut' }, 0.9)
+        .to(noren.querySelector('.noren__rod'), { yPercent: -120, duration: 0.6, ease: 'power2.in' }, 1.4);
+    }
+
+    if (reduceMotion) {
+      gsap.set(dark, { autoAlpha: 0 });
+    } else {
+      gsap.fromTo(dark, { autoAlpha: 1 }, { autoAlpha: 0, duration: hasIntro ? 2.2 : 1.4, ease: 'power2.out', delay: hasIntro ? 0.9 : 0 });
+      gsap.fromTo('[data-hero-media] img', { scale: 1.12 }, { scale: 1, duration: 2.6, ease: 'expo.out', delay: hasIntro ? 0.9 : 0 });
+    }
+    playImmediate(hero, start);
+
+    if (reduceMotion) return;
+    gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 } })
+      .to('[data-hero-media]', { yPercent: 18, ease: 'none' }, 0)
+      .to('.hero__content', { yPercent: -12, autoAlpha: 0.2, ease: 'none' }, 0);
+  }
+
+  /* Special rolls: the photo on the left follows the roll you're reading (wide screens). */
+  function rolls() {
+    const section = document.querySelector<HTMLElement>('[data-rolls]');
+    if (!section) return;
+    const frames = [...section.querySelectorAll<HTMLElement>('[data-rolls-frame]')];
+    const itemsEl = [...section.querySelectorAll<HTMLElement>('[data-rolls-item]')];
+    const index = section.querySelector<HTMLElement>('[data-rolls-index]')!;
+    let current = 0;
+    let z = 2;
+    const show = (i: number) => {
+      if (i === current) return;
+      const prev = current;
+      current = i;
+      itemsEl.forEach((el, k) => el.classList.toggle('is-active', k === i));
+      index.textContent = String(i + 1).padStart(2, '0');
+      const frame = frames[i];
+      frames.forEach((f, k) => f.classList.toggle('is-active', k === i));
+      frame.style.zIndex = String(++z);
+      if (reduceMotion) return;
+      const fromLeft = i > prev;
+      gsap.fromTo(frame, { clipPath: fromLeft ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut', overwrite: true });
+      gsap.fromTo(frame.querySelector('img'), { scale: 1.15 }, { scale: 1, duration: 1.6, ease: 'expo.out', overwrite: true });
+    };
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 960px)', () => {
+      itemsEl.forEach((el, i) => {
+        ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && show(i) });
+      });
+    });
+  }
+
+  /* Menu tags swing gently into place as they come into view, and sway when touched. */
+  function fuda() {
+    const list = document.querySelector<HTMLElement>('[data-fuda]');
+    if (!list || reduceMotion) return;
+    const tags = [...list.querySelectorAll<HTMLElement>('.fuda-tag')];
+    gsap.from(tags, {
+      rotate: (i) => (i % 2 ? 9 : -9) * (0.6 + ((i * 37) % 10) / 20),
+      y: -30,
+      autoAlpha: 0,
+      duration: 2.2,
+      ease: 'elastic.out(1, 0.35)',
+      stagger: 0.05,
+      scrollTrigger: { trigger: list, start: 'top 85%', once: true },
+    });
+    for (const tag of tags) {
+      tag.addEventListener('pointerenter', () => {
+        gsap.fromTo(tag, { rotate: 0 }, { keyframes: { rotate: [5, -3.5, 2, -1, 0] }, duration: 1.4, ease: 'none', overwrite: 'auto' });
+      });
+    }
+  }
+
+  /* Quick booking: the next five days that take requests, worked out in Albany time. */
+  function quickBook() {
+    const form = document.querySelector<HTMLFormElement>('[data-quickbook]');
+    if (!form) return;
+    const wrap = form.querySelector<HTMLElement>('[data-quickbook-days]')!;
+    const today = zonedParts(new Date(), site.timezone).ymd;
+    const days: string[] = [];
+    for (let i = 0; days.length < 5 && i < 28; i++) {
+      const ymd = addDays(today, i);
+      if (reservableTimes(site, ymd).length) days.push(ymd);
+    }
+    const label = (ymd: string) => (ymd === today ? 'Today' : ymd === addDays(today, 1) ? 'Tmrw' : DAY_SHORT[dowOf(ymd)]);
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    wrap.innerHTML = days
+      .map((ymd, i) => {
+        const day = Number(ymd.slice(8));
+        const month = MONTHS[Number(ymd.slice(5, 7)) - 1];
+        return `<label class="chip"><input type="radio" name="date" value="${ymd}" ${i === 0 ? 'checked' : ''} aria-label="${DAY_SHORT[dowOf(ymd)]} ${month} ${day}"><span><small>${label(ymd)}</small><strong>${day}</strong></span></label>`;
+      })
+      .join('');
+    const input = form.querySelector<HTMLInputElement>('input[name="party"]')!;
+    const max = Number(input.max);
+    const set = (n: number) => {
+      const v = Math.min(max, Math.max(1, Math.round(n) || 1));
+      input.value = String(v);
+      form.querySelector<HTMLButtonElement>('[data-step="-1"]')!.disabled = v <= 1;
+      form.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = v >= max;
+    };
+    form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => set(Number(input.value) + Number(b.dataset.step))),
+    );
+    input.addEventListener('change', () => set(Number(input.value)));
+    set(2);
+  }
+
+  quickBook();
+  onReady(() => {
+    heroIntro();
+    rolls();
+    fuda();
+  });
+</script>
+
+<style>
+  /* ------------------------------------------------------------ hero */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    overflow: clip;
+    isolation: isolate;
+  }
+  .hero__media { position: absolute; inset: -8% 0 0; z-index: -3; }
+  .hero__media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      linear-gradient(to top, var(--night) 2%, rgb(2 23 20 / 0.6) 32%, transparent 62%),
+      linear-gradient(100deg, rgb(2 23 20 / 0.9) 8%, rgb(2 23 20 / 0.35) 55%, rgb(2 23 20 / 0.15)),
+      rgb(2 23 20 / 0.2);
+  }
+  .hero__dark { position: absolute; inset: 0; z-index: -1; background: var(--night); pointer-events: none; }
+  html:not(.js) .hero__dark { display: none; }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: clamp(1.5rem, 4vw, 3rem);
+  }
+  .hero__content { display: grid; gap: 1.4rem; justify-items: start; max-width: 54rem; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(4.4rem, 1rem + 15vw, 15.5rem);
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    text-shadow: 0 2px 40px rgb(2 23 20 / 0.5);
+  }
+  .hero__title :global(em) { font-style: italic; font-weight: 400; color: var(--gold); }
+  .hero__lead { max-width: 34ch; font-size: var(--step-1); line-height: 1.45; color: color-mix(in oklab, var(--rice) 88%, transparent); }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .hero__side { display: grid; justify-items: center; gap: 1.5rem; padding-bottom: 0.5rem; }
+  .hero__jp { font-size: clamp(1.2rem, 1.8vw, 1.7rem); color: var(--gold); }
+  .hero__side :global(.seal) { --seal-size: clamp(3.6rem, 5vw, 4.8rem); }
+
+  .hero__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-block: 1.2rem 1.6rem;
+    border-top: 1px solid var(--line-gold);
+    font-size: var(--step--1);
+  }
+  .hero__bar a { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .hero__bar :global(svg) { color: var(--gold); }
+  @media (max-width: 699px) {
+    .hero__inner { grid-template-columns: 1fr; }
+    .hero__side { position: absolute; right: var(--gutter); top: calc(var(--header-h) + 1.5rem); }
+    .hero__bar { gap: 0.6rem 1.25rem; }
+    .hero__bar a:nth-of-type(3) { display: none; }
+  }
+
+  /* ------------------------------------------------------------ story */
+  .story__grid { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  @media (min-width: 900px) { .story__grid { grid-template-columns: auto 1.35fr 1fr; } }
+  .story__jp { font-size: var(--step-1); color: var(--shu-ink); align-self: start; }
+  @media (max-width: 899px) { .story__jp { writing-mode: horizontal-tb; letter-spacing: 0.3em; font-size: var(--step--1); } }
+  .story__body { display: grid; gap: 1.6rem; }
+  .story__text {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .story__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  .story__facts li { display: grid; gap: 0.3rem; }
+  .story__facts strong { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 0.9; color: var(--shu-ink); }
+  .story__facts span { font-size: var(--step--1); color: var(--ink-2); }
+  .story__media { display: grid; gap: 0.8rem; }
+  .story__media .media { aspect-ratio: 4 / 5; }
+  .story__media :global(img) { object-position: 50% 45%; }
+  .story__media figcaption { font-size: var(--step--2); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+
+  /* ------------------------------------------------------------ rolls */
+  .rolls__head { display: grid; gap: 1.2rem; margin-bottom: clamp(2.5rem, 6vw, 5rem); max-width: 50rem; }
+  .rolls__grid { display: grid; gap: 2.5rem; }
+  .rolls__stage { display: none; }
+  .roll { display: grid; gap: 0.6rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line-light); }
+  .roll__media { aspect-ratio: 16 / 10; margin-bottom: 0.75rem; }
+  .roll__num { font-size: var(--step--1); letter-spacing: 0.16em; color: var(--gold); }
+  .roll__name { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 0.95; }
+  .roll__desc { max-width: 38ch; color: var(--fg-2); }
+  .roll__price { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; color: var(--gold); }
+  .rolls__more { margin-top: 3rem; }
+
+  @media (min-width: 960px) {
+    .rolls__grid { grid-template-columns: 1.15fr 1fr; gap: clamp(3rem, 6vw, 7rem); align-items: start; }
+    .rolls__stage {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      height: calc(100svh - var(--header-h) - 4rem);
+      max-height: 760px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--pine-2);
+    }
+    .rolls__frame { position: absolute; inset: 0; }
+    .rolls__frame :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+    .rolls__frame:not(.is-active) { z-index: 0; }
+    .rolls__frame.is-active { z-index: 2; }
+    .rolls__count {
+      position: absolute;
+      left: 1.25rem;
+      bottom: 1rem;
+      z-index: 50;
+      padding: 0.35rem 0.7rem;
+      border-radius: 2px;
+      background: rgb(2 23 20 / 0.7);
+      font-size: var(--step--1);
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .roll__media { display: none; }
+    .roll { min-height: 58svh; align-content: center; padding-block: 3rem; opacity: 0.35; transition: opacity 600ms var(--ease-out); }
+    .roll.is-active { opacity: 1; }
+    .roll:last-child { border-bottom: 0; }
+    html:not(.js) .roll { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) and (min-width: 960px) { .roll { opacity: 1; } }
+
+  /* ------------------------------------------------------------ fuda */
+  .fuda__head { display: grid; gap: 1.2rem; max-width: 52rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .fuda__rail { position: relative; }
+  .fuda__rail::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 10px;
+    background: linear-gradient(#5d4220, #3a2912);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.5);
+  }
+  .fuda__list {
+    display: flex;
+    gap: clamp(0.6rem, 1.1vw, 1rem);
+    padding-top: 2.2rem;
+    padding-bottom: 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  .fuda__list::-webkit-scrollbar { display: none; }
+  .fuda__list li { flex: 1 0 auto; scroll-snap-align: start; }
+  @media (min-width: 1200px) { .fuda__list { justify-content: space-between; overflow: visible; } }
+  .fuda-tag {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    gap: 0.6rem;
+    width: clamp(78px, 7vw, 98px);
+    height: clamp(250px, 24vw, 320px);
+    padding: 1.4rem 0.4rem 0.9rem;
+    border-radius: 3px 3px 2px 2px;
+    background:
+      repeating-linear-gradient(92deg, rgb(120 80 30 / 0.06) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg, #f0dcb0, var(--hinoki) 55%, #d9bd85);
+    color: #1d140a;
+    text-decoration: none;
+    transform-origin: 50% -2.2rem;
+    box-shadow: 0 18px 30px -12px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(90 60 20 / 0.25);
+  }
+  /* The cord it hangs from, and the hole it's tied through. */
+  .fuda-tag::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2.2rem;
+    width: 1px;
+    height: 2.65rem;
+    background: color-mix(in oklab, var(--gold) 70%, transparent);
+  }
+  .fuda-tag::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0.35rem;
+    width: 7px;
+    height: 7px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--night);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+  .fuda-tag__jp {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    align-self: start;
+  }
+  .fuda-tag__en {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .fuda-tag__n {
+    display: grid;
+    place-items: center;
+    min-width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 2px;
+    background: var(--shu);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .fuda-tag:focus-visible { outline-offset: 5px; }
+
+  /* ------------------------------------------------------------ kitchen */
+  .kitchen__head { display: grid; gap: 1.2rem; max-width: 50rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .kitchen__list { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+  @media (min-width: 900px) { .kitchen__list { grid-template-columns: repeat(3, 1fr); } .kitchen__list li:nth-child(2) { margin-top: 4rem; } }
+  .dish__link { display: grid; gap: 1.1rem; text-decoration: none; }
+  .dish__media { aspect-ratio: 4 / 5; }
+  .dish__media :global(img) { transition: transform 1.2s var(--ease-out); }
+  @media (hover: hover) { .dish__link:hover .dish__media :global(img) { transform: scale(1.05); } .dish__link:hover .dish__name { color: var(--shu-ink); } }
+  .dish__body { display: grid; gap: 0.45rem; }
+  .dish__jp { font-size: var(--step--1); color: var(--shu-ink); }
+  .dish__name { font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; line-height: 1; transition: color 400ms; }
+  .dish__text { color: var(--ink-2); max-width: 34ch; }
+  .dish__price { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; }
+
+  /* ------------------------------------------------------------ sake */
+  .sake { overflow: clip; }
+  .sake__ghost {
+    position: absolute;
+    left: -0.08em;
+    bottom: -0.2em;
+    font-size: clamp(16rem, 42vw, 40rem);
+    font-weight: 800;
+    line-height: 1;
+    color: color-mix(in oklab, var(--gold) 5%, transparent);
+    pointer-events: none;
+  }
+  .sake__grid { position: relative; display: grid; gap: 3rem; }
+  @media (min-width: 960px) { .sake__grid { grid-template-columns: 1fr 1fr; align-items: center; gap: 6rem; } }
+  .sake__intro { display: grid; gap: 1.4rem; justify-items: start; }
+  .sake__list { display: grid; }
+  .sake__list li { display: flex; align-items: baseline; gap: 0.8rem; padding-block: 1rem; border-bottom: 1px solid var(--line-light); }
+  .sake__list li:first-child { border-top: 1px solid var(--line-light); }
+  .sake__name { font-family: var(--font-display); font-size: var(--step-2); font-weight: 500; line-height: 1.1; }
+  .sake__dots { flex: 1; min-width: 1rem; border-bottom: 1px dotted color-mix(in oklab, var(--gold) 50%, transparent); translate: 0 -0.3em; }
+  .sake__price { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; color: var(--gold); }
+
+  /* ------------------------------------------------------------ plan */
+  .plan__grid { display: grid; gap: 4rem; }
+  @media (min-width: 1000px) { .plan__grid { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 6rem); } }
+  .plan__book, .plan__order { display: grid; gap: 1.3rem; align-content: start; }
+  .plan__title { max-width: 14ch; }
+  .plan__book > .muted, .plan__order > .muted { max-width: 46ch; }
+  .quickbook {
+    display: grid;
+    gap: 1.6rem;
+    margin-top: 0.75rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius);
+    background: var(--night);
+    box-shadow: inset 0 0 0 1px var(--line-gold);
+  }
+  .quickbook fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .quickbook__days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
+  .quickbook__nojs { grid-column: 1 / -1; }
+  .quickbook__date { width: 100%; min-height: 52px; padding: 0.8rem 1rem; border: 0; border-radius: var(--radius); background: transparent; box-shadow: inset 0 0 0 1px var(--line-light); color-scheme: dark; }
+  .quickbook__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .quickbook__row .field-label { margin: 0; }
+  .quickbook :global(.quickbook__go) { width: 100%; }
+
+  /* ------------------------------------------------------------ visit */
+  .visit__grid { display: grid; gap: 3.5rem; }
+  @media (min-width: 960px) { .visit__grid { grid-template-columns: 1.2fr 1fr; gap: 6rem; align-items: end; } }
+  .visit__where { display: grid; gap: 1.6rem; justify-items: start; }
+  .visit__address { font-family: var(--font-display); font-weight: 500; font-size: var(--step-5); line-height: 0.92; letter-spacing: -0.02em; }
+  .visit__address :global(em) { font-style: italic; font-weight: 400; color: var(--shu-ink); }
+  .visit__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .visit__phone { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+  .visit__phone :global(svg) { color: var(--shu-ink); }
+  .visit__hours-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+  .visit__hours-head .field-label { margin: 0; }
+  .visit__note { margin-top: 1rem; font-size: var(--step--1); }
+
+  /* ------------------------------------------------------------ sister */
+  .sister { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-top: 1px solid var(--line-gold); }
+  .sister__link { display: grid; gap: 1rem; text-decoration: none; }
+  .sister__row { display: grid; gap: 0.75rem 2rem; align-items: center; }
+  @media (min-width: 900px) { .sister__row { grid-template-columns: auto 1fr auto; } }
+  .sister__name { font-family: var(--font-display); font-size: var(--step-4); font-weight: 500; line-height: 1; transition: color 400ms; }
+  .sister__line { color: var(--fg-2); max-width: 52ch; }
+  .sister__go {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--line-gold);
+    color: var(--gold);
+    transition: background-color 400ms, color 400ms, transform 500ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .sister__link:hover .sister__name { color: var(--gold); }
+    .sister__link:hover .sister__go { background: var(--gold); color: var(--night); transform: rotate(-8deg); }
+  }
+</style>
