@@ -1,0 +1,72 @@
+---
+// Terms for the website, table requests and the text messages the site sends.
+// The "Text messages" section is what carriers read when the texting number is
+// verified (see README → Table requests by text), so keep it in step with
+// how the site actually texts: alerts to the restaurant only, nothing
+// automated to guests.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { siteData as site } from '../lib/site-url.js';
+import '../styles/legal.css';
+
+const updated = 'December 2026';
+const a = site.address;
+---
+<Base
+  title="Terms"
+  description={`Terms for using the ${site.name} website, table requests and text messages.`}
+>
+  <PageHero kicker={`Updated ${updated}`} title="Terms of<br /><em>use.</em>" jp="利用規約" />
+
+  <section class="section theme-washi paper legal" aria-label="Terms">
+    <div class="container legal__inner">
+      <nav class="legal__toc" aria-label="On this page">
+        <a class="link" href="#site">Using this site</a>
+        <a class="link" href="#requests">Table requests</a>
+        <a class="link" href="#sms">Text messages</a>
+        <a class="link" href="/privacy/">Privacy</a>
+      </nav>
+
+      <div class="prose">
+        <h2 id="site">Using this site</h2>
+        <p>
+          This website belongs to {site.name}, {a.street}, {a.city}, {a.region} {a.postalCode}. We keep the menu, prices and hours
+          up to date, but they can change, and what the restaurant tells you on the day is what counts. Orders placed through a
+          delivery service follow that service’s own terms.
+        </p>
+
+        <h2 id="requests">Table requests</h2>
+        <p>
+          A table request is a request, not a booking: your table is confirmed only once we’ve texted you to say so. If we
+          can’t fit you in, we’ll tell you. You’re always welcome to call us at <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a> instead.
+        </p>
+
+        <h2 id="sms">Text messages</h2>
+        <h3 id="sms-alerts">Request alerts to the restaurant</h3>
+        <p>
+          When someone sends a table request on this website, our system texts the details to {site.name} so we can
+          reply quickly. These automated alerts go only to the restaurant’s own phones: the owner and staff who have chosen to receive
+          them. Guests are never signed up for automated texts, and we never send marketing texts.
+        </p>
+        <ul>
+          <li>Program: {site.name} request alerts.</li>
+          <li>Message frequency varies: one text per table request.</li>
+          <li>Message and data rates may apply.</li>
+          <li>Reply STOP to any alert to stop receiving them. For help, call {site.phoneDisplay}.</li>
+          <li>Carriers are not liable for delayed or undelivered messages.</li>
+        </ul>
+
+        <h3 id="sms-guests">Texts to guests</h3>
+        <p>
+          When you send a table request, you give us your mobile number so we can text you about it. Someone from {site.name}
+          texts you personally to confirm or to ask a question about that request, and that’s all we use your number for: no lists,
+          no marketing. Message and data rates may apply. If you’d rather we didn’t text, say so in your note or call us,
+          and if you reply STOP we won’t text you again.
+        </p>
+        <p>
+          How we handle your details, including your phone number, is set out in our <a class="link link--always" href="/privacy/#sms">Privacy policy</a>. Questions? call <a class="link link--always" href={`tel:${site.phone}`}>{site.phoneDisplay}</a> or message <a class="link link--always" href={site.links.instagramMessage} target="_blank" rel="noopener">{site.links.instagramHandle}</a> on Instagram.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { siteData as site } from '../lib/site-url.js';
+import '../styles/legal.css';
 
 const updated = 'December 2026';
 ---
@@ -15,7 +16,9 @@ const updated = 'December 2026';
     <div class="container legal__inner">
       <nav class="legal__toc" aria-label="On this page">
         <a class="link" href="#privacy">Privacy</a>
+        <a class="link" href="#sms">Text messages</a>
         <a class="link" href="#accessibility">Accessibility</a>
+        <a class="link" href="/terms/">Terms</a>
       </nav>
 
       <div class="prose">
@@ -32,6 +35,17 @@ const updated = 'December 2026';
           The text is delivered by our messaging provider, Plivo, which processes it on our behalf. The form is protected against spam{site.reservations.turnstileSiteKey
             ? ', which may involve a check by Cloudflare.'
             : ' by checks that run on our own server.'}
+        </p>
+
+        <h3 id="sms">Text messages</h3>
+        <p>
+          The only automated texts this website sends are alerts to the restaurant’s own phone about table requests. We don’t send
+          automated or marketing texts to guests: if we text you, it’s a personal reply about your request.
+        </p>
+        <p>
+          We never sell or share your mobile number. No mobile information is shared with third parties or affiliates for marketing or
+          promotional purposes, and text-messaging opt-in data and consent are not shared with any third party. Our messaging provider,
+          Plivo, handles each alert only to deliver it to us. Message frequency, rates and how to opt out are in our <a class="link link--always" href="/terms/#sms">Terms</a>.
         </p>
 
         <h3>Ordering</h3>
@@ -67,26 +81,3 @@ const updated = 'December 2026';
   </section>
 </Base>
 
-<style>
-  .legal { padding-top: 0; }
-  .legal__inner { display: grid; gap: 2rem; border-top: 1px solid var(--line); padding-top: clamp(2rem, 5vw, 4rem); }
-  @media (min-width: 960px) {
-    .legal__inner { grid-template-columns: 1fr 2.2fr; }
-    .legal__toc { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
-  }
-  .legal__toc { display: flex; gap: 0.5rem 1.5rem; flex-wrap: wrap; font-weight: 600; }
-  @media (min-width: 960px) { .legal__toc { flex-direction: column; } }
-  .prose { max-width: 68ch; }
-  .prose h2 {
-    font-family: var(--font-display);
-    font-size: var(--step-4);
-    letter-spacing: -0.035em;
-    line-height: 1;
-    color: var(--pine);
-    margin: 0 0 1.25rem;
-    scroll-margin-top: calc(var(--header-h) + 2rem);
-  }
-  .prose h2:not(:first-child) { margin-top: clamp(3rem, 6vw, 5rem); }
-  .prose h3 { font-family: var(--font-display); font-size: var(--step-2); color: var(--pine); margin: 2rem 0 0.6rem; letter-spacing: -0.02em; }
-  .prose p { color: var(--ink-2); line-height: 1.7; margin-bottom: 1rem; }
-</style>

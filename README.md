@@ -10,7 +10,9 @@ Static site for O2 Sushi, 977 San Pablo Ave, Albany. Built with Astro, GSAP and 
 | `/order/` | DoorDash delivery and pickup |
 | `/visit/` | Address, map links, live open/closed status, hours, good-to-know notes |
 | `/contact/` | No form: an Instagram message (and Facebook, once added), the phone, and booking |
-| `/privacy/` | Privacy and accessibility statement |
+| `/privacy/` | Privacy and accessibility statement, including how texts are handled |
+| `/terms/` | Terms of use, with the text-message terms that carrier verification checks |
+| `/api/reserve` | the table-request function: POST sends the text, GET says whether texting is set up |
 
 `/reservations`, `/book` and `/hours` redirect to the right pages (`vercel.json`).
 
@@ -77,7 +79,7 @@ The owner replies to the guest from their own phone to confirm. The guest sees "
 
 The form offers Wednesday, Thursday and Friday only (`reservations.days`), seatings every 15 minutes from 5:00 to 8:15 PM, up to 60 days ahead and at least an hour ahead. Parties of 9 or more are asked to call.
 
-Texts go through **Plivo** (or Twilio, if that's ever set up instead; Plivo wins if both are). O2 Eatery's Plivo account and number can be reused: the text starts with "O2 Sushi:" so the owner can tell them apart.
+Texts go through **Plivo** (or Twilio, if that's ever set up instead; Plivo wins if both are), on the same Plivo account as O2 Eatery. The text starts with "O2 Sushi:" so the owner can tell the two apart. These are the settings; how to go live is below.
 
 | Variable | Value |
 |---|---|
@@ -89,9 +91,58 @@ Texts go through **Plivo** (or Twilio, if that's ever set up instead; Plivo wins
 | `SMS_DRY_RUN` | optional: `1` logs the text instead of sending it (for testing) |
 | `TURNSTILE_SECRET_KEY` | optional bot check; also put the site key in `site.json` → `reservations.turnstileSiteKey` |
 
-US texting needs carrier registration with any provider (a verified toll-free number, or A2P 10DLC). A Plivo trial account can only text numbers verified in its console. Using Twilio instead: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`) in place of the `PLIVO_*` variables.
+Using Twilio instead: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`) in place of the `PLIVO_*` variables.
 
 The form is already protected by a hidden honeypot field, a minimum fill time and a same-origin check. Turnstile is only needed if spam gets through.
+
+### Going live
+
+The code is finished: texts start as soon as the account, the number and the settings below are in place. One Plivo account can serve both O2 sites.
+
+1. **Plivo account.** Sign up at [console.plivo.com](https://console.plivo.com) and add credit. A trial account can only text numbers verified in its console.
+2. **A verified number.** Buy a toll-free number in the Plivo console and submit it for **toll-free verification** (answers below). Carriers block texts from unverified numbers, so nothing arrives until it's approved; verification is free and can take from a few days to a few weeks. Verification describes one business and one website, so give each restaurant its own number. (A2P 10DLC registration is the other route; it has small one-off and monthly fees.)
+3. **Vercel settings.** In the `o2sushi` project: Settings → Environment Variables, add the variables in the table above for Production, then redeploy (Deployments → the latest one → Redeploy). `OWNER_PHONES` must be a mobile that can receive texts: the restaurant line only works if it's a mobile.
+4. **Check.** Open `/api/reserve` on the live site in a browser. It sends nothing and shows no keys or numbers:
+
+   ```json
+   {"ready":true,"provider":"plivo","ownerPhones":1,"dryRun":false,"missing":[],"problems":[]}
+   ```
+
+   If `ready` is `false`, `missing` names the variable to add and `problems` says what to fix (for example a number that isn't 10 digits).
+5. **Real test.** Send a table request on the site named "Test" with the note "test, please ignore". The owner's phone should get the text within a minute. If the site says it went through but nothing arrives, open Messaging → Logs in the Plivo console: an undelivered or failed message there usually means verification isn't finished. Every send is also logged in Vercel (Logs) with its Plivo message ID.
+
+#### Toll-free verification answers
+
+The Terms page (`/terms/`) and the Privacy page (`/privacy/#sms`) carry the wording reviewers look for: what the texts are, who gets them, how often, "message and data rates may apply", STOP, a help contact, and that mobile numbers and consent are never shared for marketing.
+
+| Field | What to enter |
+|---|---|
+| Business name, address, registration number (EIN), entity type, contact | the restaurant's legal details, exactly as registered |
+| Website | the public address: `https://o2sushi.vercel.app` until a domain is connected |
+| Terms & Conditions URL | the website address + `/terms/` |
+| Privacy Policy URL | the website address + `/privacy/` |
+| Use case | the option closest to booking or reservation notifications |
+| Monthly volume | the lowest option |
+| Opt-in type | the option closest to "the recipient entered their own number"; the description below explains it |
+
+Use case description:
+
+> O2 Sushi is a restaurant at 977 San Pablo Ave, Albany, CA. This number sends one kind of message: when a guest submits the table-request form (/reserve/) on our website, an automated text with the details goes to the restaurant owner's own mobile phone, so the owner can reply to the guest personally. Texts go only to phone numbers the owner has added to the website's settings. Nothing is sent to guests or the public from this number, and there is no marketing.
+
+Opt-in description:
+
+> The only recipients are the restaurant's owner and staff. The owner adds their own mobile number to the website's settings to receive these alerts and agrees to the terms at [website]/terms/#sms: one text per table request, message and data rates may apply, reply STOP to opt out, help at 510-918-1676. Guests are never added as recipients.
+
+Sample message:
+
+```
+O2 Sushi: new table request
+Fri Dec 18, 6:30 PM - party of 4
+Jane Doe
+(510) 555-0123
+Note: window seat please
+Text the guest to confirm.
+```
 
 ## Check before launch
 

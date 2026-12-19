@@ -1,0 +1,26 @@
+/* Privacy and Terms pages: a sticky contents list beside readable prose. */
+.legal { padding-top: 0; }
+.legal__inner { display: grid; gap: 2rem; border-top: 1px solid var(--line); padding-top: clamp(2rem, 5vw, 4rem); }
+@media (min-width: 960px) {
+  .legal__inner { grid-template-columns: 1fr 2.2fr; }
+  .legal__toc { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+}
+.legal__toc { display: flex; gap: 0.5rem 1.5rem; flex-wrap: wrap; font-weight: 600; }
+@media (min-width: 960px) { .legal__toc { flex-direction: column; } }
+.prose { max-width: 68ch; }
+.prose h2 {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--pine);
+  margin: 0 0 1.25rem;
+  scroll-margin-top: calc(var(--header-h) + 2rem);
+}
+.prose h2:not(:first-child) { margin-top: clamp(3rem, 6vw, 5rem); }
+.prose h3 { font-family: var(--font-display); font-size: var(--step-2); color: var(--pine); margin: 2rem 0 0.6rem; letter-spacing: -0.02em; }
+.prose p { color: var(--ink-2); line-height: 1.7; margin-bottom: 1rem; }
+.prose h3[id] { scroll-margin-top: calc(var(--header-h) + 2rem); }
+.prose ul { margin: 0 0 1rem; padding-left: 1.2rem; color: var(--ink-2); line-height: 1.7; }
+.prose li { margin-bottom: 0.35rem; }
+.prose li::marker { color: var(--accent, currentColor); }

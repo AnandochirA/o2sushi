@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateReservation, ownerSms, normalizePhone } from '../src/lib/reservation.js';
-import { handleReservation } from '../src/lib/reserve-handler.js';
+import { handleReservation, smsStatus, ownerPhones } from '../src/lib/reserve-handler.js';
 
 const site = JSON.parse(readFileSync(new URL('../src/data/site.json', import.meta.url)));
 const now = new Date('2026-12-17T10:00:00-08:00'); // Thu 10 AM in Albany
@@ -191,4 +191,43 @@ test('handler: no-JS form post with a problem returns to the form with a reason'
   const res = await handleReservation(req, env, site, { now });
   assert.equal(res.status, 303);
   assert.equal(res.headers.get('location'), '/reserve/?error=invalid#error-invalid');
+});
+
+// ------------------------------------------------------------ status check
+
+test('status: nothing set up names every missing variable', () => {
+  const s = smsStatus({});
+  assert.equal(s.ready, false);
+  assert.equal(s.provider, null);
+  assert.deepEqual(s.missing, ['PLIVO_AUTH_ID', 'PLIVO_AUTH_TOKEN', 'PLIVO_FROM', 'OWNER_PHONES']);
+});
+
+test('status: a full Plivo setup is ready, and shows no keys or numbers', () => {
+  const s = smsStatus(plivoEnv);
+  assert.deepEqual(s, { ready: true, provider: 'plivo', ownerPhones: 2, dryRun: false, missing: [], problems: [] });
+  const json = JSON.stringify(s);
+  for (const secret of ['MAtest', 'secret', '5105550000', '5105551111', '5105552222']) assert.ok(!json.includes(secret), secret);
+});
+
+test('status: dry run, half-filled settings and bad numbers are not ready', () => {
+  assert.equal(smsStatus({ ...plivoEnv, SMS_DRY_RUN: '1' }).ready, false);
+  assert.deepEqual(smsStatus({ PLIVO_AUTH_ID: 'MAtest', OWNER_PHONES: '5105551111' }).missing, ['PLIVO_AUTH_TOKEN', 'PLIVO_FROM']);
+  const bad = smsStatus({ ...plivoEnv, PLIVO_FROM: 'my number', OWNER_PHONES: '5105551111, 555-12' });
+  assert.equal(bad.ready, false);
+  assert.equal(bad.ownerPhones, 1);
+  assert.equal(bad.problems.length, 2);
+});
+
+test('owner phones: any separator, any format, each number texted once', async () => {
+  assert.deepEqual(ownerPhones({ OWNER_PHONES: '510-555-1111; +1 (510) 555-1111\n5105552222' }), { valid: ['+15105551111', '+15105552222'], invalid: 0 });
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push(init);
+    return new Response(JSON.stringify({ message_uuid: ['m1'] }), { status: 202 });
+  };
+  const res = await handleReservation(post(good), { ...plivoEnv, PLIVO_FROM: '(510) 555-0000', OWNER_PHONES: '510-555-1111; 5105551111' }, site, { fetch: fakeFetch, now });
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(JSON.parse(calls[0].body).src, '+15105550000');
+  assert.ok(calls[0].signal instanceof AbortSignal, 'the provider call has a time limit');
 });

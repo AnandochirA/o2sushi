@@ -68,10 +68,7 @@ export async function handleReservation(request, env, site, deps = {}) {
   const result = validateReservation(input, site, now);
   if (!result.ok) return reply(422, { ok: false, code: 'invalid', errors: result.errors });
 
-  const recipients = String(env.OWNER_PHONES || env.OWNER_PHONE || '')
-    .split(',')
-    .map(normalizePhone)
-    .filter(Boolean);
+  const recipients = ownerPhones(env).valid;
   const text = ownerSms(result.value, site);
 
   if (env.SMS_DRY_RUN === '1') {
@@ -90,11 +87,77 @@ export async function handleReservation(request, env, site, deps = {}) {
   results
     .filter((r) => r.status === 'rejected')
     .forEach((r) => console.error('[reserve] SMS failed:', r.reason?.message || r.reason));
+  // The provider's message IDs let a text be traced in the Plivo (or Twilio) logs.
+  const ids = results.filter((r) => r.status === 'fulfilled').map((r) => r.value?.message_uuid?.[0] || r.value?.sid || '?');
+  console.log(`[reserve] texted ${delivered} of ${recipients.length} owner phone(s): ${ids.join(' ')}`);
 
   // One phone getting it is enough; the guest is never told "success" if none did.
   if (!delivered) return reply(502, { ok: false, code: 'unavailable', message: 'We couldn’t send your request.' });
   return reply(200, { ok: true });
 }
+
+// The owner phones from OWNER_PHONES (commas, semicolons or new lines between
+// them), as +1 numbers, without duplicates. Entries that aren't a US number are
+// counted so the status check can point them out.
+export function ownerPhones(env) {
+  const raw = String(env.OWNER_PHONES || env.OWNER_PHONE || '')
+    .split(/[,;\n]/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const valid = [...new Set(raw.map(normalizePhone).filter(Boolean))];
+  return { valid, invalid: raw.filter((p) => !normalizePhone(p)).length };
+}
+
+/**
+ * GET /api/reserve: can table requests be texted right now? Says which provider
+ * and how many owner phones are set, and names any missing variable, but never
+ * shows a key or a phone number. Sends nothing.
+ */
+export function smsStatus(env) {
+  const plivoAny = env.PLIVO_AUTH_ID || env.PLIVO_AUTH_TOKEN || env.PLIVO_FROM || env.PLIVO_POWERPACK_UUID;
+  const twilioAny = env.TWILIO_ACCOUNT_SID || env.TWILIO_AUTH_TOKEN || env.TWILIO_FROM || env.TWILIO_MESSAGING_SERVICE_SID;
+  const sender = smsSender(env);
+  const missing = [];
+  let provider;
+  if (sender) {
+    provider = sender === sendPlivoSms ? 'plivo' : 'twilio';
+  } else if (plivoAny || !twilioAny) {
+    provider = 'plivo';
+    if (!env.PLIVO_AUTH_ID) missing.push('PLIVO_AUTH_ID');
+    if (!env.PLIVO_AUTH_TOKEN) missing.push('PLIVO_AUTH_TOKEN');
+    if (!env.PLIVO_FROM && !env.PLIVO_POWERPACK_UUID) missing.push('PLIVO_FROM');
+  } else {
+    provider = 'twilio';
+    if (!env.TWILIO_ACCOUNT_SID) missing.push('TWILIO_ACCOUNT_SID');
+    if (!env.TWILIO_AUTH_TOKEN) missing.push('TWILIO_AUTH_TOKEN');
+    if (!env.TWILIO_FROM && !env.TWILIO_MESSAGING_SERVICE_SID) missing.push('TWILIO_FROM');
+  }
+  const phones = ownerPhones(env);
+  if (!phones.valid.length) missing.push('OWNER_PHONES');
+  const from = provider === 'plivo' ? env.PLIVO_FROM : env.TWILIO_FROM;
+  const problems = [];
+  if (phones.invalid) problems.push(`${phones.invalid} OWNER_PHONES entr${phones.invalid === 1 ? 'y is' : 'ies are'} not a 10-digit US number`);
+  if (from && !normalizePhone(from)) problems.push(`${provider === 'plivo' ? 'PLIVO_FROM' : 'TWILIO_FROM'} is not a 10-digit US number`);
+  const dryRun = env.SMS_DRY_RUN === '1';
+  return {
+    ready: Boolean(sender) && missing.length === 0 && problems.length === 0 && !dryRun,
+    provider: plivoAny || twilioAny ? provider : null,
+    ownerPhones: phones.valid.length,
+    dryRun,
+    missing,
+    problems,
+  };
+}
+
+export function smsStatusResponse(env) {
+  return new Response(JSON.stringify(smsStatus(env)), {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
+  });
+}
+
+// Give up on the SMS provider after this long rather than leave the guest waiting.
+const SEND_TIMEOUT_MS = 10000;
 
 // Which provider sends the texts, or null if neither is fully set up.
 export function smsSender(env) {
@@ -107,7 +170,7 @@ export function smsSender(env) {
 export async function sendPlivoSms(fetchImpl, env, to, text) {
   const message = { dst: to, text };
   if (env.PLIVO_POWERPACK_UUID) message.powerpack_uuid = env.PLIVO_POWERPACK_UUID;
-  else message.src = env.PLIVO_FROM;
+  else message.src = normalizePhone(env.PLIVO_FROM) || env.PLIVO_FROM;
 
   const res = await fetchImpl(`https://api.plivo.com/v1/Account/${encodeURIComponent(env.PLIVO_AUTH_ID)}/Message/`, {
     method: 'POST',
@@ -116,6 +179,7 @@ export async function sendPlivoSms(fetchImpl, env, to, text) {
       'content-type': 'application/json',
     },
     body: JSON.stringify(message),
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
   });
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
@@ -127,7 +191,7 @@ export async function sendPlivoSms(fetchImpl, env, to, text) {
 export async function sendTwilioSms(fetchImpl, env, to, body) {
   const params = new URLSearchParams({ To: to, Body: body });
   if (env.TWILIO_MESSAGING_SERVICE_SID) params.set('MessagingServiceSid', env.TWILIO_MESSAGING_SERVICE_SID);
-  else params.set('From', env.TWILIO_FROM);
+  else params.set('From', normalizePhone(env.TWILIO_FROM) || env.TWILIO_FROM);
 
   const res = await fetchImpl(
     `https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Messages.json`,
@@ -138,6 +202,7 @@ export async function sendTwilioSms(fetchImpl, env, to, body) {
         'content-type': 'application/x-www-form-urlencoded',
       },
       body: params,
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     },
   );
   if (!res.ok) {

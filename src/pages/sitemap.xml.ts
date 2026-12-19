@@ -1,7 +1,7 @@
 // A small hand-kept sitemap: the site has only a few public pages.
 import { SITE_URL } from '../lib/site-url.js';
 
-const pages = ['/', '/menu/', '/reserve/', '/order/', '/visit/', '/contact/', '/privacy/'];
+const pages = ['/', '/menu/', '/reserve/', '/order/', '/visit/', '/contact/', '/privacy/', '/terms/'];
 
 export function GET() {
   const urls = pages.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n');
