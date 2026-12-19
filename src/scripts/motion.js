@@ -43,7 +43,8 @@ function initSmoothScroll() {
   if (reduceMotion) return;
   lenis = new Lenis({
     lerp: 0.11,
-    anchors: { offset: -80 },
+    // #links land below the header: Lenis applies the page's scroll-padding-top.
+    anchors: true,
     stopInertiaOnNavigate: true,
     // Let native scrolling handle things that scroll on their own.
     prevent: (node) => node.closest?.('[data-lenis-prevent], dialog, .menu-overlay') !== null,
@@ -209,14 +210,17 @@ function initScrubWords() {
       // aria-label isn't allowed on a plain paragraph.
       aria: 'none',
       onSplit(self) {
+        // 0.5 keeps the not-yet-read words above 3:1 on washi (WCAG large text).
+        // The small rise keeps the read-along feel without fading words out.
         return gsap.fromTo(
           self.words,
-          { opacity: 0.16 },
+          { opacity: 0.5, yPercent: 14 },
           {
             opacity: 1,
+            yPercent: 0,
             ease: 'none',
             stagger: 0.1,
-            scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
+            scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: 0.4 },
           },
         );
       },
@@ -354,6 +358,10 @@ function initHeader() {
       last = y;
     },
   });
+  // A page can open part-way down (a #section link, a reload, the back button):
+  // give the header its solid look straight away instead of on the first scroll.
+  last = window.scrollY;
+  header.classList.toggle('is-scrolled', last > 40);
 }
 
 /* ------------------------------------------------------------------- init */

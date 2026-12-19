@@ -14,6 +14,7 @@ import site from '../data/site.json';
 import menu from '../data/menu.json';
 import { photo } from '../lib/images';
 import { bookableTimes, formatTime, dayRangeText, DAY_KEYS } from '../lib/hours.js';
+import { bookCta } from '../lib/booking.js';
 
 type Item = { name: string; description?: string; price: number | number[]; photo?: string };
 const section = (id: string) => menu.sections.find((s) => s.id === id)!;
@@ -70,6 +71,7 @@ const kitchen = [
         formats={['avif', 'webp']}
         widths={[640, 960, 1400, 2000]}
         sizes="(orientation: portrait) 170vh, 100vw"
+        quality={40}
         alt="Special rolls, ramen and tempura from O2 Sushi laid out on a wooden table"
         loading="eager"
         fetchpriority="high"
@@ -92,7 +94,7 @@ const kitchen = [
           Rolls, sashimi, bento and ramen on San Pablo Avenue. Dinner {openRange}, {formatTime(slot.open)} to {formatTime(slot.close)}.
         </p>
         <div class="hero__ctas" data-hero-ctas data-reveal="up" data-delay="0.42" data-immediate>
-          <Button href="/reserve/" label="Book a table" size="lg" />
+          <Button {...bookCta()} size="lg" />
           <Button href="/menu/" label="See the menu" variant="ghost" size="lg" icon={null} />
         </div>
       </div>

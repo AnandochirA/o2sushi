@@ -7,7 +7,7 @@
     { "source": "/reservations", "destination": "/reserve/", "permanent": true },
     { "source": "/book", "destination": "/reserve/", "permanent": true },
     { "source": "/hours", "destination": "/visit/", "permanent": true },
-    { "source": "/:page(menu|order|reserve|visit|contact|privacy)", "destination": "/:page/", "permanent": true },
+    { "source": "/:page(menu|order|reserve|visit|contact|privacy|terms)", "destination": "/:page/", "permanent": true },
     { "source": "/reserve/thanks", "destination": "/reserve/thanks/", "permanent": true }
   ],
   "headers": [

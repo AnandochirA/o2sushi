@@ -5,6 +5,7 @@ import Button from './Button.astro';
 import Icon from './Icon.astro';
 import site from '../data/site.json';
 import { hoursRows, dayRangeText } from '../lib/hours.js';
+import { bookCta } from '../lib/booking.js';
 
 const year = new Date().getFullYear();
 const hours = hoursRows(site.hours).sort((a, b) => Number(a.text === 'Closed') - Number(b.text === 'Closed'));
@@ -24,7 +25,7 @@ const onReserve = Astro.url.pathname.startsWith('/reserve');
       <p class="kicker" data-reveal="up">Dinner · {openRange}</p>
       <p class="site-footer__line" data-split="lines">Pull up a seat, <em>we’ll take it from here.</em></p>
       <div class="site-footer__actions" data-reveal="up" data-delay="0.2">
-        {!onReserve && <Button href="/reserve/" label="Book a table" icon="arrow" />}
+        {!onReserve && <Button icon="arrow" {...bookCta()} />}
         <Button href={site.links.doordash} label="Order on DoorDash" variant={onReserve ? 'salmon' : 'ghost'} icon="arrow-up-right" external />
       </div>
     </div>
@@ -131,7 +132,7 @@ const onReserve = Astro.url.pathname.startsWith('/reserve');
   .site-footer__h .jp { font-size: 0.95em; letter-spacing: 0.1em; color: var(--fg-2); }
   address { font-style: normal; font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; line-height: 1.25; }
   .site-footer__small { margin-top: 0.9rem; font-size: var(--step--1); }
-  .site-footer__list { display: grid; gap: 0.45rem; }
+  .site-footer__list { display: grid; gap: 0.6rem; }
   .site-footer__list li { display: flex; justify-content: space-between; gap: 1rem; }
   .site-footer__list--links li { justify-content: flex-start; }
   .site-footer__list--links a { display: inline-flex; align-items: center; gap: 0.55rem; }
@@ -166,4 +167,7 @@ const onReserve = Astro.url.pathname.startsWith('/reserve');
     letter-spacing: 0.04em;
     color: var(--fg-2);
   }
+  /* Bigger tap areas without moving anything: each footer link's hit box grows
+     past 24px tall (WCAG 2.2 target size) and neighbouring rows don't overlap. */
+  .site-footer a.link::after { content: ''; position: absolute; inset: -0.3rem -0.2rem; }
 </style>

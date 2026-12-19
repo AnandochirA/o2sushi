@@ -3,8 +3,10 @@
 // come to a restaurant site to do, always one tap away.
 import Icon from './Icon.astro';
 import site from '../data/site.json';
+import { bookingOnline } from '../lib/booking.js';
+// While online booking is off, "Call" already covers booking, so the first slot shows the menu.
 const items = [
-  { href: '/reserve/', label: 'Book', icon: 'calendar' as const },
+  bookingOnline ? { href: '/reserve/', label: 'Book', icon: 'calendar' as const } : { href: '/menu/', label: 'Menu', icon: 'bowl' as const },
   { href: `tel:${site.phone}`, label: 'Call', icon: 'phone' as const },
   { href: site.links.googleMaps, label: 'Directions', icon: 'pin' as const, external: true },
   { href: '/order/', label: 'Order', icon: 'bag' as const, primary: true },

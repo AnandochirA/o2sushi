@@ -1,6 +1,7 @@
 // Site-wide interface behaviour: live open status, mobile menu, action bar,
-// marquee pause controls. No animation library needed.
+// marquee pause controls, touch prefetch. No animation library needed.
 import site from '../data/site.json';
+import { prefetch } from 'astro:prefetch';
 import { getStatus, zonedParts } from '../lib/hours.js';
 
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -131,4 +132,20 @@ export function initMarquees() {
     });
     $$('.marquee').forEach((m) => io.observe(m));
   }
+}
+
+/* ------------------------------------------------- touch prefetch */
+// Phones have no hover, so Astro's hover prefetch starts late there. Begin
+// fetching a page the moment a finger lands on its link instead.
+export function initTouchPrefetch() {
+  addEventListener(
+    'touchstart',
+    (e) => {
+      const a = e.target instanceof Element && e.target.closest('a[href]');
+      if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin) return;
+      if (a.pathname === location.pathname) return;
+      prefetch(a.href);
+    },
+    { capture: true, passive: true },
+  );
 }

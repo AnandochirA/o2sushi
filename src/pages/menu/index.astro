@@ -11,6 +11,7 @@ import menu from '../../data/menu.json';
 import { siteData as site, SITE_URL } from '../../lib/site-url.js';
 import { photo } from '../../lib/images';
 import { menuSchema, breadcrumbSchema } from '../../lib/schema.js';
+import { bookCta } from '../../lib/booking.js';
 
 type Item = { name: string; description?: string; price: number | number[]; photo?: string };
 type Group = { title?: string; jp?: string; note?: string; items: Item[] };
@@ -142,7 +143,7 @@ const photoAlt: Record<string, string> = {
     <div class="container mfoot">
       <p class="mfoot__allergy"><Icon name="leaf" size={20} /> <span><strong>{menu.allergyNote}</strong> Menu and prices can change; the restaurant has the final word.</span></p>
       <div class="mfoot__actions">
-        <Button href="/reserve/" label="Book a table" variant="pine" />
+        <Button {...bookCta()} variant="pine" />
         <Button href={site.links.doordash} label="Order on DoorDash" variant="ghost" icon="arrow-up-right" external />
       </div>
     </div>
@@ -176,13 +177,16 @@ const photoAlt: Record<string, string> = {
   }
 
   // Jump to a section, landing below the sticky tabs.
-  const offset = () => -(tabs.offsetHeight + 16);
+  // A plain number, not the element: Lenis would also subtract the section's
+  // scroll-margin and the page's scroll-padding and land far too low.
+  const landAt = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY - (tabs.offsetHeight + 16);
   for (const l of links) {
     l.addEventListener('click', (e) => {
       const target = document.getElementById(l.dataset.tab!);
       if (!target) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(target, { offset: offset(), duration: 1.2 });
+      e.stopPropagation(); // keep Lenis's own #link handling out of it
+      if (lenis) lenis.scrollTo(landAt(target), { duration: 1.2 });
       else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
       history.replaceState(null, '', `#${target.id}`);
       setActive(target.id);
@@ -206,8 +210,8 @@ const photoAlt: Record<string, string> = {
       if (target?.matches('[data-msec]')) {
         const go = () => {
           ScrollTrigger.refresh();
-          if (lenis) lenis.scrollTo(target, { offset: offset(), immediate: true, force: true });
-          else window.scrollTo(0, target.getBoundingClientRect().top + scrollY + offset());
+          if (lenis) lenis.scrollTo(landAt(target), { immediate: true, force: true });
+          else window.scrollTo(0, landAt(target));
           setActive(target.id, true);
         };
         requestAnimationFrame(go);
