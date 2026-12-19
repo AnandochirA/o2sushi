@@ -43,6 +43,8 @@
   },
   "reservations": {
     "enabled": true,
+    "online": false,
+    "_online": "true shows the online booking form; false shows 'Online booking coming soon' with the phone number instead (booking page and home page). Phone booking and walk-ins are unaffected.",
     "days": ["wed", "thu", "fri"],
     "walkInNote": "Saturdays and Sundays are walk-in only. No booking needed: just come by.",
     "maxParty": 8,

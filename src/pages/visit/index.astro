@@ -16,7 +16,9 @@ const slot = site.hours.weekly.wed[0];
 const weekly = site.hours.weekly as Record<string, unknown[]>;
 const openRange = dayRangeText(['wed', 'thu', 'fri', 'sat', 'sun', 'mon', 'tue'].filter((k) => weekly[k].length));
 const notes = [
-  { icon: 'calendar' as const, title: 'Tables', text: `By request ${bookDays}: book online and we text you to confirm. Saturdays and Sundays are walk-in.`, href: '/reserve/', cta: 'Book a table' },
+  { icon: 'calendar' as const, title: 'Tables', text: site.reservations.online !== false
+    ? `By request ${bookDays}: book online and we text you to confirm. Saturdays and Sundays are walk-in.`
+    : `By phone ${bookDays}: online booking is coming soon. Saturdays and Sundays are walk-in.`, href: '/reserve/', cta: 'Book a table' },
   { icon: 'bag' as const, title: 'Takeout', text: 'Delivery and pickup through DoorDash.', href: '/order/', cta: 'Order online' },
   { icon: 'leaf' as const, title: 'Allergies', text: `${menu.allergyNote} We’re happy to talk you through the menu.`, href: `tel:${site.phone}`, cta: `Call ${site.phoneDisplay}` },
 ];

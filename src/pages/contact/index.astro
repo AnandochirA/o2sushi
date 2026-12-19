@@ -17,7 +17,7 @@ const ways = [
   { href: site.links.instagramMessage, icon: 'instagram' as const, title: 'Message us', line: `${site.links.instagramHandle} on Instagram`, text: 'For questions, groups and anything else.', external: true },
   { href: `tel:${site.phone}`, icon: 'phone' as const, title: 'Call us', line: site.phoneDisplay, text: `During opening hours: ${hoursLine}.`, external: false },
   site.links.facebookMessage && { href: site.links.facebookMessage, icon: 'facebook' as const, title: 'Messenger', line: 'O2 Sushi on Facebook', text: 'Send us a message on Facebook.', external: true },
-  { href: '/reserve/', icon: 'calendar' as const, title: 'Book a table', line: 'Request online', text: 'Pick a day and time and we’ll text you to confirm.', external: false },
+  { href: '/reserve/', icon: 'calendar' as const, title: 'Book a table', line: site.reservations.online !== false ? 'Request online' : 'Online booking soon', text: site.reservations.online !== false ? 'Pick a day and time and we’ll text you to confirm.' : 'For now, call us and we’ll hold a table for you.', external: false },
 ].filter(Boolean) as { href: string; icon: 'instagram' | 'phone' | 'facebook' | 'calendar'; title: string; line: string; text: string; external: boolean }[];
 ---
 <Base

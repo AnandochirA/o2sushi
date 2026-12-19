@@ -64,6 +64,8 @@ Every push to `main` then deploys. `vercel.json` also sets the security and cach
 
 ## Table request alerts (Telegram)
 
+> **Switched off for now.** `reservations.online` is `false` in `src/data/site.json`, so the site says online booking is coming soon and asks guests to call. Once alerts are set up and tested, set it back to `true`.
+
 When a guest sends a request, the owner gets a Telegram message like this from the restaurant's bot (the first line in bold):
 
 ```

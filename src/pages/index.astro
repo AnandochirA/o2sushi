@@ -277,9 +277,10 @@ const kitchen = [
           <p class="kicker" data-reveal="up">Book a table <span class="jp" aria-hidden="true" lang="ja">ご予約</span></p>
           <h3 class="plan__title h2" data-split="lines">{bookDays.replace(' to ', '–')}, <em>by request.</em></h3>
           <p class="muted" data-reveal="up" data-delay="0.1">
-            Pick a day and we’ll text you to confirm. Seating from {formatTime(seatings[0])} to {formatTime(seatings[seatings.length - 1])}. {site.reservations.walkInNote}
+            {site.reservations.online !== false ? 'Pick a day and we’ll text you to confirm.' : 'Call us to book a table.'} Seating from {formatTime(seatings[0])} to {formatTime(seatings[seatings.length - 1])}. {site.reservations.walkInNote}
           </p>
 
+          {site.reservations.online !== false ? (
           <form class="quickbook" action="/reserve/" method="get" data-quickbook data-reveal="up" data-delay="0.2">
             <fieldset>
               <legend class="field-label">Day</legend>
@@ -300,6 +301,13 @@ const kitchen = [
             </div>
             <Button label="Choose a time" type="submit" class="quickbook__go" />
           </form>
+          ) : (
+          <div class="quickbook quickbook--soon" data-reveal="up" data-delay="0.2">
+            <p class="kicker">Coming soon</p>
+            <p class="quickbook__soon">Online booking is on its way. For now, give us a call and we’ll hold a table for you.</p>
+            <Button href={`tel:${site.phone}`} label={`Call ${site.phoneDisplay}`} icon="phone" class="quickbook__go" />
+          </div>
+          )}
         </div>
 
         <div class="plan__order">
@@ -932,6 +940,8 @@ const kitchen = [
     box-shadow: inset 0 0 0 1px var(--line-gold);
   }
   .quickbook fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .quickbook--soon { gap: 0.9rem; justify-items: start; }
+  .quickbook__soon { max-width: 36ch; }
   .quickbook__days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
   .quickbook__nojs { grid-column: 1 / -1; }
   .quickbook__date { width: 100%; min-height: 52px; padding: 0.8rem 1rem; border: 0; border-radius: var(--radius); background: transparent; box-shadow: inset 0 0 0 1px var(--line-light); color-scheme: dark; }
