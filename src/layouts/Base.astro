@@ -19,7 +19,7 @@ const { title, description = site.description, intro = false, schema = [], bodyC
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const ogImage = new URL('/og.jpg', SITE_URL).href;
 const fullTitle = title === site.name ? `${site.name} · Sushi & Japanese dinners in Albany, CA` : `${title} · ${site.name}`;
-const jsonLd = [restaurantSchema(site, { menuUrl: `${SITE_URL}/menu/`, image: ogImage }), ...schema];
+const jsonLd = [restaurantSchema(site, { menuUrl: `${SITE_URL}/menu/`, reserveUrl: `${SITE_URL}/reserve/`, image: ogImage }), ...schema];
 ---
 <!doctype html>
 <html lang="en">

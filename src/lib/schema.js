@@ -2,7 +2,7 @@
 // can never drift from what visitors see.
 import { openingHoursSpec } from './hours.js';
 
-export function restaurantSchema(site, { menuUrl, image } = {}) {
+export function restaurantSchema(site, { menuUrl, reserveUrl, image } = {}) {
   const a = site.address;
   const data = {
     '@context': 'https://schema.org',
@@ -16,7 +16,8 @@ export function restaurantSchema(site, { menuUrl, image } = {}) {
     image,
     priceRange: site.priceRange,
     servesCuisine: site.cuisines,
-    acceptsReservations: site.reservations.enabled ? 'True' : 'False',
+    // The booking page when online booking is on; otherwise true (tables are booked by phone).
+    acceptsReservations: !site.reservations.enabled ? false : site.reservations.online !== false && reserveUrl ? reserveUrl : true,
     hasMenu: menuUrl,
     address: {
       '@type': 'PostalAddress',
@@ -29,10 +30,11 @@ export function restaurantSchema(site, { menuUrl, image } = {}) {
     openingHoursSpecification: openingHoursSpec(site.hours),
     sameAs: [site.links.instagram, site.links.facebook].filter(Boolean),
     potentialAction: [
+      // Delivery through DoorDash: no deliveryMethod, as none of schema.org's
+      // modes describes a third-party courier.
       site.links.doordash && {
         '@type': 'OrderAction',
         target: site.links.doordash,
-        deliveryMethod: 'http://purl.org/goodrelations/v1#DeliveryModeOwnFleet',
       },
       site.links.doordashPickup && {
         '@type': 'OrderAction',

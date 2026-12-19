@@ -4,6 +4,7 @@ import Button from './Button.astro';
 import OpenStatus from './OpenStatus.astro';
 import site from '../data/site.json';
 import { hoursRows } from '../lib/hours.js';
+import { bookCta } from '../lib/booking.js';
 
 const path = Astro.url.pathname;
 // jp: shown when a link is hovered (decorative, hidden from screen readers).
@@ -37,7 +38,7 @@ const hours = hoursRows(site.hours).filter((h) => h.text !== 'Closed');
 
     <div class="site-header__end">
       <OpenStatus class="site-header__status" />
-      <Button href="/reserve/" label="Book a table" size="sm" icon={null} class="site-header__cta" />
+      <Button {...bookCta()} size="sm" icon={null} class="site-header__cta" />
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
         <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span></span>
       </button>

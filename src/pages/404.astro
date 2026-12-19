@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import { photo } from '../lib/images';
+import { bookCta } from '../lib/booking.js';
 ---
 <Base title="Page not found" noindex>
   <section class="nf theme-night" aria-labelledby="nf-title">
@@ -17,7 +18,7 @@ import { photo } from '../lib/images';
       <div class="nf__actions" data-reveal="up" data-delay="0.35" data-immediate>
         <Button href="/" label="Back home" />
         <Button href="/menu/" label="See the menu" variant="ghost" icon={null} />
-        <Button href="/reserve/" label="Book a table" variant="ghost" icon={null} />
+        <Button {...bookCta()} variant="ghost" icon={null} />
       </div>
     </div>
   </section>

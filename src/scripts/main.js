@@ -1,9 +1,10 @@
 import { initMotion, lenis, playImmediate } from './motion.js';
-import { initOpenStatus, initMenuOverlay, initActionBar, initMarquees } from './ui.js';
+import { initOpenStatus, initMenuOverlay, initActionBar, initMarquees, initTouchPrefetch } from './ui.js';
 
 initOpenStatus();
 initActionBar();
 initMarquees();
+initTouchPrefetch();
 initMotion();
 initMenuOverlay({ lenis });
 

@@ -247,7 +247,7 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
 /* SplitText: masked lines need a little room so descenders aren't clipped. */
 [data-split] .split-line { padding-bottom: 0.1em; margin-bottom: -0.1em; }
 [data-split] .split-line-mask { padding: 0 0.12em 0.18em; margin: 0 -0.12em -0.18em; }
-.scrub-word { will-change: opacity; }
+.scrub-word { display: inline-block; will-change: opacity, transform; }
 
 /* The hidden attribute always wins over a component's display value. */
 [hidden] { display: none !important; }

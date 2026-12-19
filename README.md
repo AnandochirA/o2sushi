@@ -50,13 +50,23 @@ pip install pillow numpy
 python3 scripts/grade-photo.py original.jpg src/assets/photos/name.jpg
 ```
 
-They still carry DoorDash's logo in a corner. If the owner can get the originals without it, grade those and drop them in under the same names.
+DoorDash's logo sat in the bottom-right corner, so each photo is cropped just above it (the dish ends up a little larger, too). Do the same for any new DoorDash photo, after grading:
+
+```bash
+python3 scripts/crop-photo.py src/assets/photos/name.jpg
+```
+
+If the owner can get the originals, grade those (no crop needed) and drop them in under the same names.
 
 ## Deploy (Vercel)
 
 1. In Vercel, **Add New → Project**, import `AnandochirA/o2sushi`. The framework (Astro), build command and output folder come from `vercel.json`; nothing to change.
 2. Add the environment variables from the next section under **Settings → Environment Variables**, then redeploy.
 3. Add the domain under **Settings → Domains**, and set **`SITE_URL`** to it (for example `https://o2sushi.com`). Canonical links, the sitemap, `robots.txt` and the share image all use it. Without it the site falls back to the Vercel production address.
+
+`astro.config.mjs` adds a Content Security Policy to every page, so only the site's own scripts and styles run. If you add a third-party script or embed, allow its address there too. It also turns on link prefetching: pages start loading when a pointer rests on a link or a finger lands on one.
+
+Vercel's free Hobby plan is for non-commercial use only. A restaurant site needs the Pro plan (or Cloudflare Pages, which allows commercial sites on its free plan).
 
 Every push to `main` then deploys. `vercel.json` also sets the security and cache headers, and sends `noindex` on every `*.vercel.app` address so the preview copy stays out of Google.
 
@@ -65,6 +75,8 @@ Every push to `main` then deploys. `vercel.json` also sets the security and cach
 ## Table request alerts (Telegram)
 
 > **Switched off for now.** `reservations.online` is `false` in `src/data/site.json`, so the site says online booking is coming soon and asks guests to call. Once alerts are set up and tested, set it back to `true`.
+>
+> While it's off, every "Book a table" button becomes "Call to book" and dials the restaurant (`src/lib/booking.js`), and the phone action bar shows Menu in place of Book. They all switch back on their own.
 
 When a guest sends a request, the owner gets a Telegram message like this from the restaurant's bot (the first line in bold):
 
@@ -124,5 +136,5 @@ The code can still send an ordinary text instead, through Plivo or Twilio, when 
 - [ ] Reservation rules: party limit 8, 15-minute slots, last seating 45 minutes before close, at least 60 minutes' notice. Sensible defaults, not yet confirmed by the owner.
 - [ ] Menu: the **O2 Special Roll** has no description (the printed menu repeats the Dragon roll's). Beer is printed "6 | 9" under a glass | bottle heading, and sake has no pour sizes.
 - [ ] Reviews: none yet. Yelp has some, but they couldn't be read from here; add at least 3 real quotes, word for word, to show the section.
-- [ ] Photos: they carry DoorDash's logo. Confirm the owner may use DoorDash's shoot photos on their own site, or get the originals.
+- [ ] Photos: they come from DoorDash's shoot (the logo is now cropped out). Confirm the owner may use them on their own site, or get the originals.
 - [ ] Map pin coordinates (`geo` in `site.json`, empty for now; maps use the address).
