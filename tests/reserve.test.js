@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateReservation, ownerSms, normalizePhone } from '../src/lib/reservation.js';
-import { handleReservation, smsStatus, ownerPhones } from '../src/lib/reserve-handler.js';
+import { handleReservation, alertStatus, ownerPhones } from '../src/lib/reserve-handler.js';
 
 const site = JSON.parse(readFileSync(new URL('../src/data/site.json', import.meta.url)));
 const now = new Date('2026-12-17T10:00:00-08:00'); // Thu 10 AM in Albany
@@ -193,28 +193,114 @@ test('handler: no-JS form post with a problem returns to the form with a reason'
   assert.equal(res.headers.get('location'), '/reserve/?error=invalid#error-invalid');
 });
 
+// ------------------------------------------------------------ Telegram
+
+const telegramEnv = {
+  TELEGRAM_BOT_TOKEN: '7123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw',
+  TELEGRAM_CHAT_ID: '123456789',
+};
+const telegramOk = () => new Response(JSON.stringify({ ok: true, result: { message_id: 42 } }), { status: 200 });
+
+test('handler alerts the owner on Telegram: bold title, tappable +1 number', async () => {
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push({ url, init });
+    return telegramOk();
+  };
+  const res = await handleReservation(post({ ...good, notes: 'Birthday <3 & cake' }), telegramEnv, site, { fetch: fakeFetch, now });
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, `https://api.telegram.org/bot${telegramEnv.TELEGRAM_BOT_TOKEN}/sendMessage`);
+  assert.ok(calls[0].init.signal instanceof AbortSignal, 'the call has a time limit');
+  const body = JSON.parse(calls[0].init.body);
+  assert.equal(body.chat_id, '123456789');
+  assert.equal(body.parse_mode, 'HTML');
+  assert.ok(body.text.startsWith(`<b>${site.name}: new table request</b>\n`));
+  assert.match(body.text, /party of 4/);
+  assert.match(body.text, /\n\+1 510-555-0123\n/);
+  assert.match(body.text, /Birthday &lt;3 &amp; cake/, 'guest text is escaped');
+});
+
+test('handler: Telegram wins over a text when both are set up, and each chat is alerted once', async () => {
+  const urls = [];
+  const fakeFetch = async (url) => {
+    urls.push(url);
+    return telegramOk();
+  };
+  const both = { ...plivoEnv, ...telegramEnv, TELEGRAM_CHAT_ID: '123456789, 123456789' };
+  const res = await handleReservation(post(good), both, site, { fetch: fakeFetch, now });
+  assert.equal(res.status, 200);
+  assert.equal(urls.length, 1);
+  assert.match(urls[0], /^https:\/\/api\.telegram\.org\//);
+});
+
+test('handler: if Telegram can’t read the formatting, the alert goes again as plain text', async () => {
+  const bodies = [];
+  const fakeFetch = async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return bodies.length === 1
+      ? new Response(JSON.stringify({ ok: false, error_code: 400, description: "Bad Request: can't parse entities" }), { status: 400 })
+      : telegramOk();
+  };
+  const res = await handleReservation(post(good), telegramEnv, site, { fetch: fakeFetch, now });
+  assert.equal(res.status, 200);
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[1].parse_mode, undefined);
+  assert.ok(bodies[1].text.startsWith(`${site.name}: new table request\n`));
+});
+
+test('handler: a Telegram error is never reported as sent, and never logs the token', async () => {
+  const logged = [];
+  const orig = console.error;
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    const fakeFetch = async () => new Response(JSON.stringify({ ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }), { status: 403 });
+    const res = await handleReservation(post(good), telegramEnv, site, { fetch: fakeFetch, now });
+    assert.equal(res.status, 502);
+  } finally {
+    console.error = orig;
+  }
+  assert.match(logged.join('\n'), /bot was blocked/);
+  assert.ok(!logged.join('\n').includes(telegramEnv.TELEGRAM_BOT_TOKEN));
+});
+
 // ------------------------------------------------------------ status check
 
-test('status: nothing set up names every missing variable', () => {
-  const s = smsStatus({});
+test('status: nothing set up asks for the Telegram settings', () => {
+  const s = alertStatus({});
   assert.equal(s.ready, false);
   assert.equal(s.provider, null);
-  assert.deepEqual(s.missing, ['PLIVO_AUTH_ID', 'PLIVO_AUTH_TOKEN', 'PLIVO_FROM', 'OWNER_PHONES']);
+  assert.deepEqual(s.missing, ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID']);
+});
+
+test('status: Telegram set up is ready, and shows no token or chat ID', () => {
+  const s = alertStatus(telegramEnv);
+  assert.deepEqual(s, { ready: true, provider: 'telegram', recipients: 1, dryRun: false, missing: [], problems: [] });
+  const json = JSON.stringify(s);
+  for (const secret of Object.values(telegramEnv)) assert.ok(!json.includes(secret));
+});
+
+test('status: half-filled or mistyped Telegram settings are not ready', () => {
+  assert.deepEqual(alertStatus({ TELEGRAM_CHAT_ID: '123456789' }).missing, ['TELEGRAM_BOT_TOKEN']);
+  const bad = alertStatus({ TELEGRAM_BOT_TOKEN: 'my-token', TELEGRAM_CHAT_ID: 'owner, -1001234567890' });
+  assert.equal(bad.ready, false);
+  assert.equal(bad.recipients, 2);
+  assert.equal(bad.problems.length, 2);
+  assert.equal(alertStatus({ ...telegramEnv, SMS_DRY_RUN: '1' }).ready, false);
 });
 
 test('status: a full Plivo setup is ready, and shows no keys or numbers', () => {
-  const s = smsStatus(plivoEnv);
-  assert.deepEqual(s, { ready: true, provider: 'plivo', ownerPhones: 2, dryRun: false, missing: [], problems: [] });
+  const s = alertStatus(plivoEnv);
+  assert.deepEqual(s, { ready: true, provider: 'plivo', recipients: 2, dryRun: false, missing: [], problems: [] });
   const json = JSON.stringify(s);
   for (const secret of ['MAtest', 'secret', '5105550000', '5105551111', '5105552222']) assert.ok(!json.includes(secret), secret);
 });
 
-test('status: dry run, half-filled settings and bad numbers are not ready', () => {
-  assert.equal(smsStatus({ ...plivoEnv, SMS_DRY_RUN: '1' }).ready, false);
-  assert.deepEqual(smsStatus({ PLIVO_AUTH_ID: 'MAtest', OWNER_PHONES: '5105551111' }).missing, ['PLIVO_AUTH_TOKEN', 'PLIVO_FROM']);
-  const bad = smsStatus({ ...plivoEnv, PLIVO_FROM: 'my number', OWNER_PHONES: '5105551111, 555-12' });
+test('status: half-filled texts and bad numbers are not ready', () => {
+  assert.deepEqual(alertStatus({ PLIVO_AUTH_ID: 'MAtest', OWNER_PHONES: '5105551111' }).missing, ['PLIVO_AUTH_TOKEN', 'PLIVO_FROM']);
+  const bad = alertStatus({ ...plivoEnv, PLIVO_FROM: 'my number', OWNER_PHONES: '5105551111, 555-12' });
   assert.equal(bad.ready, false);
-  assert.equal(bad.ownerPhones, 1);
+  assert.equal(bad.recipients, 1);
   assert.equal(bad.problems.length, 2);
 });
 

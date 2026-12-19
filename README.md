@@ -1,18 +1,18 @@
 # O2 Sushi website
 
-Static site for O2 Sushi, 977 San Pablo Ave, Albany. Built with Astro, GSAP and Lenis, on the same building blocks as the O2 Eatery site, with its own evening, Japanese-restaurant look. One small serverless function texts table requests to the owner's phone (through Plivo).
+Static site for O2 Sushi, 977 San Pablo Ave, Albany. Built with Astro, GSAP and Lenis, on the same building blocks as the O2 Eatery site, with its own evening, Japanese-restaurant look. One small serverless function sends table requests to the owner's phone as Telegram messages.
 
 | Page | What it does |
 |---|---|
 | `/` | Home: noren-curtain intro, hero, the family story, signature rolls, hanging menu tags, kitchen dishes, sake, quick booking and ordering, guest reviews (once there are real ones), visit, O2 Eatery |
 | `/menu/` | Full menu from `src/data/menu.json`, sticky section tabs, dish photos on hover (thumbnails on phones) |
-| `/reserve/` | Table requests for Wednesday to Friday → SMS to the owner. Saturdays and Sundays are walk-in. Works without JavaScript too |
+| `/reserve/` | Table requests for Wednesday to Friday → Telegram alert to the owner. Saturdays and Sundays are walk-in. Works without JavaScript too |
 | `/order/` | DoorDash delivery and pickup |
 | `/visit/` | Address, map links, live open/closed status, hours, good-to-know notes |
 | `/contact/` | No form: an Instagram message (and Facebook, once added), the phone, and booking |
-| `/privacy/` | Privacy and accessibility statement, including how texts are handled |
-| `/terms/` | Terms of use, with the text-message terms that carrier verification checks |
-| `/api/reserve` | the table-request function: POST sends the text, GET says whether texting is set up |
+| `/privacy/` | Privacy and accessibility statement, including how requests and texts are handled |
+| `/terms/` | Terms of use: table requests and how we text guests |
+| `/api/reserve` | the table-request function: POST sends the alert, GET says whether alerts are set up |
 
 `/reservations`, `/book` and `/hours` redirect to the right pages (`vercel.json`).
 
@@ -62,87 +62,54 @@ Every push to `main` then deploys. `vercel.json` also sets the security and cach
 
 `api/reserve.js` is the reservation function (Node.js runtime). The code behind it is `src/lib/reserve-handler.js`, which doesn't depend on Vercel.
 
-## Table requests by text (SMS)
+## Table request alerts (Telegram)
 
-When a guest sends a request, the owner gets a text like this:
+When a guest sends a request, the owner gets a Telegram message like this from the restaurant's bot (the first line in bold):
 
 ```
 O2 Sushi: new table request
 Fri Dec 18, 6:30 PM - party of 4
 Jane Doe
-(510) 555-0123
++1 510-555-0123
 Note: window seat please
 Text the guest to confirm.
 ```
 
-The owner replies to the guest from their own phone to confirm. The guest sees "Request sent" only if at least one text actually went out. Otherwise they're asked to call.
+The number is tappable in Telegram (call, or copy it into a text). The owner replies to the guest from their own phone to confirm. The guest sees "Request sent" only if the alert actually went out. Otherwise they're asked to call.
 
 The form offers Wednesday, Thursday and Friday only (`reservations.days`), seatings every 15 minutes from 5:00 to 8:15 PM, up to 60 days ahead and at least an hour ahead. Parties of 9 or more are asked to call.
 
-Texts go through **Plivo** (or Twilio, if that's ever set up instead; Plivo wins if both are), on the same Plivo account as O2 Eatery. The text starts with "O2 Sushi:" so the owner can tell the two apart. These are the settings; how to go live is below.
+Alerts come from a **Telegram bot**: free, instant, and with no carrier registration, because they aren't text messages. One bot serves both O2 sites; each alert starts with the restaurant's name.
 
 | Variable | Value |
 |---|---|
-| `PLIVO_AUTH_ID` | Auth ID from the Plivo console overview page |
-| `PLIVO_AUTH_TOKEN` | Auth Token from the same page |
-| `PLIVO_FROM` | the Plivo number, e.g. `+15105550000` (or set `PLIVO_POWERPACK_UUID` instead to send from a Powerpack) |
-| `OWNER_PHONES` | who gets the texts, comma-separated: `+15105551234,+15105555678` |
+| `TELEGRAM_BOT_TOKEN` | the bot's token from @BotFather, like `123456789:AA...`. Anyone with it can post as the bot, so keep it in Vercel only |
+| `TELEGRAM_CHAT_ID` | who gets the alerts: the owner's chat ID (a number), or a group's (starts with `-`). Several, comma-separated |
 | `SITE_URL` | the public address, e.g. `https://o2sushi.com` |
-| `SMS_DRY_RUN` | optional: `1` logs the text instead of sending it (for testing) |
+| `SMS_DRY_RUN` | optional: `1` logs the alert instead of sending it (for testing) |
 | `TURNSTILE_SECRET_KEY` | optional bot check; also put the site key in `site.json` → `reservations.turnstileSiteKey` |
-
-Using Twilio instead: set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`) in place of the `PLIVO_*` variables.
 
 The form is already protected by a hidden honeypot field, a minimum fill time and a same-origin check. Turnstile is only needed if spam gets through.
 
 ### Going live
 
-The code is finished: texts start as soon as the account, the number and the settings below are in place. One Plivo account can serve both O2 sites.
-
-1. **Plivo account.** Sign up at [console.plivo.com](https://console.plivo.com) and add credit. A trial account can only text numbers verified in its console.
-2. **A verified number.** Buy a toll-free number in the Plivo console and submit it for **toll-free verification** (answers below). Carriers block texts from unverified numbers, so nothing arrives until it's approved; verification is free and can take from a few days to a few weeks. Verification describes one business and one website, so give each restaurant its own number. (A2P 10DLC registration is the other route; it has small one-off and monthly fees.)
-3. **Vercel settings.** In the `o2sushi` project: Settings → Environment Variables, add the variables in the table above for Production, then redeploy (Deployments → the latest one → Redeploy). `OWNER_PHONES` must be a mobile that can receive texts: the restaurant line only works if it's a mobile.
-4. **Check.** Open `/api/reserve` on the live site in a browser. It sends nothing and shows no keys or numbers:
+1. **Telegram on the owner's phone.** Install Telegram (App Store or Google Play) and sign up with the owner's number.
+2. **Create the bot.** In Telegram, open **@BotFather** (the official one, with the blue check), send `/newbot`, give it a name people will see (for example "O2 Requests") and a username ending in `bot` (for example `o2_requests_bot`). BotFather replies with the bot's **token**. Skip this step for the second site: both use the same bot.
+3. **Say hello to the bot.** On the owner's phone, open the new bot (search its username) and tap **Start**. A bot can only message people who have started it. To alert several people, make a Telegram group instead, add them and the bot, and send one message in the group.
+4. **Find the chat ID.** In a browser, open `https://api.telegram.org/bot<token>/getUpdates` with the token in place of `<token>`. Find `"chat":{"id":` followed by a number: that's the chat ID (a group's starts with `-`). If the page shows `"result":[]`, send the bot another message and reload.
+5. **Vercel settings.** In the `o2sushi` project: Settings → Environment Variables, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for Production, then redeploy (Deployments → the latest one → Redeploy). Do the same in the `o2eatery` project with the same two values.
+6. **Check.** Open `/api/reserve` on the live site in a browser. It sends nothing and shows no token or chat ID:
 
    ```json
-   {"ready":true,"provider":"plivo","ownerPhones":1,"dryRun":false,"missing":[],"problems":[]}
+   {"ready":true,"provider":"telegram","recipients":1,"dryRun":false,"missing":[],"problems":[]}
    ```
 
-   If `ready` is `false`, `missing` names the variable to add and `problems` says what to fix (for example a number that isn't 10 digits).
-5. **Real test.** Send a table request on the site named "Test" with the note "test, please ignore". The owner's phone should get the text within a minute. If the site says it went through but nothing arrives, open Messaging → Logs in the Plivo console: an undelivered or failed message there usually means verification isn't finished. Every send is also logged in Vercel (Logs) with its Plivo message ID.
+   If `ready` is `false`, `missing` names the variable to add and `problems` says what looks wrong.
+7. **Real test.** Send a table request on the site, named "Test" with the note "test, please ignore". The bot's message should arrive within seconds. If it doesn't, Vercel → Logs shows `telegram failed:` with Telegram's reason: `chat not found` means the chat ID is wrong or the owner hasn't tapped Start, and `bot was blocked by the user` means the owner stopped the bot (open it and tap Start again).
 
-#### Toll-free verification answers
+### Texts instead (Plivo or Twilio)
 
-The Terms page (`/terms/`) and the Privacy page (`/privacy/#sms`) carry the wording reviewers look for: what the texts are, who gets them, how often, "message and data rates may apply", STOP, a help contact, and that mobile numbers and consent are never shared for marketing.
-
-| Field | What to enter |
-|---|---|
-| Business name, address, registration number (EIN), entity type, contact | the restaurant's legal details, exactly as registered |
-| Website | the public address: `https://o2sushi.vercel.app` until a domain is connected |
-| Terms & Conditions URL | the website address + `/terms/` |
-| Privacy Policy URL | the website address + `/privacy/` |
-| Use case | the option closest to booking or reservation notifications |
-| Monthly volume | the lowest option |
-| Opt-in type | the option closest to "the recipient entered their own number"; the description below explains it |
-
-Use case description:
-
-> O2 Sushi is a restaurant at 977 San Pablo Ave, Albany, CA. This number sends one kind of message: when a guest submits the table-request form (/reserve/) on our website, an automated text with the details goes to the restaurant owner's own mobile phone, so the owner can reply to the guest personally. Texts go only to phone numbers the owner has added to the website's settings. Nothing is sent to guests or the public from this number, and there is no marketing.
-
-Opt-in description:
-
-> The only recipients are the restaurant's owner and staff. The owner adds their own mobile number to the website's settings to receive these alerts and agrees to the terms at [website]/terms/#sms: one text per table request, message and data rates may apply, reply STOP to opt out, help at 510-918-1676. Guests are never added as recipients.
-
-Sample message:
-
-```
-O2 Sushi: new table request
-Fri Dec 18, 6:30 PM - party of 4
-Jane Doe
-(510) 555-0123
-Note: window seat please
-Text the guest to confirm.
-```
+The code can still send an ordinary text instead, through Plivo or Twilio, when Telegram isn't set up (Telegram wins if both are). US carriers only deliver texts from a registered number, and Plivo declined this use (alerts to the owner), so this needs a provider that approves it. Settings: `PLIVO_AUTH_ID`, `PLIVO_AUTH_TOKEN` and `PLIVO_FROM` (or `PLIVO_POWERPACK_UUID`), or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or `TWILIO_MESSAGING_SERVICE_SID`), plus `OWNER_PHONES`: the mobiles that get the texts, comma-separated.
 
 ## Check before launch
 
