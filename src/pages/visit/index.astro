@@ -4,11 +4,13 @@ import PageHero from '../../components/PageHero.astro';
 import Button from '../../components/Button.astro';
 import Icon from '../../components/Icon.astro';
 import HoursTable from '../../components/HoursTable.astro';
+import Closures from '../../components/Closures.astro';
 import OpenStatus from '../../components/OpenStatus.astro';
 import { siteData as site } from '../../lib/site-url.js';
 import menu from '../../data/menu.json';
 import { breadcrumbSchema } from '../../lib/schema.js';
 import { dayRangeText, formatTime } from '../../lib/hours.js';
+import { orderAppNames } from '../../lib/order-apps.js';
 
 const a = site.address;
 const bookDays = dayRangeText(site.reservations.days);
@@ -19,7 +21,7 @@ const notes = [
   { icon: 'calendar' as const, title: 'Tables', text: site.reservations.online !== false
     ? `By request ${bookDays}: book online and we text you to confirm. Saturdays and Sundays are walk-in.`
     : `By phone ${bookDays}: online booking is coming soon. Saturdays and Sundays are walk-in.`, href: '/reserve/', cta: 'Book a table' },
-  { icon: 'bag' as const, title: 'Takeout', text: 'Delivery and pickup through DoorDash.', href: '/order/', cta: 'Order online' },
+  { icon: 'bag' as const, title: 'Takeout', text: `Delivery and pickup through ${orderAppNames()}.`, href: '/order/', cta: 'Order online' },
   { icon: 'leaf' as const, title: 'Allergies', text: `${menu.allergyNote} We’re happy to talk you through the menu.`, href: `tel:${site.phone}`, cta: `Call ${site.phoneDisplay}` },
 ];
 ---
@@ -49,6 +51,7 @@ const notes = [
           <OpenStatus />
         </div>
         <HoursTable />
+        <Closures class="visit__closure" />
       </div>
       <div class="visit__where" data-reveal="up" data-delay="0.1">
         <h2 class="field-label">Address</h2>
@@ -90,6 +93,7 @@ const notes = [
   .visit__know .jp { letter-spacing: 0.1em; }
   .visit__notes { display: grid; gap: 2rem; }
   @media (min-width: 800px) { .visit__notes { grid-template-columns: repeat(3, 1fr); } }
+  .visit__hours :global(.visit__closure) { --closure-accent: var(--shu); margin-top: 1.25rem; }
   .note { display: grid; gap: 0.6rem; align-content: start; justify-items: start; padding-top: 1.25rem; border-top: 2px solid var(--shu); }
   .note :global(svg) { color: var(--shu-ink); }
   .note__title { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; }

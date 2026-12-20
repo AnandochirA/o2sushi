@@ -36,6 +36,8 @@ export function restaurantSchema(site, { menuUrl, reserveUrl, image } = {}) {
         '@type': 'OrderAction',
         target: site.links.doordash,
       },
+      // Other delivery apps, once their store links are set.
+      ...[site.links.ubereats, site.links.grubhub].filter(Boolean).map((target) => ({ '@type': 'OrderAction', target })),
       site.links.doordashPickup && {
         '@type': 'OrderAction',
         target: site.links.doordashPickup,

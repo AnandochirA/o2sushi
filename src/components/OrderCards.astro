@@ -1,8 +1,10 @@
 ---
-// The two ways to order online, both on DoorDash: delivery and pickup.
-// Every link was checked to open O2 Sushi's own store (52541183).
+// The two ways to order online on DoorDash, delivery and pickup, then any
+// other delivery apps set in site.json. Every DoorDash link was checked to open
+// O2 Sushi's own store (52541183).
 import Icon from './Icon.astro';
 import site from '../data/site.json';
+import { otherOrderApps } from '../lib/order-apps.js';
 interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
 const cards = [
@@ -26,6 +28,14 @@ const cards = [
     </li>
   ))}
 </ul>
+{otherOrderApps.length > 0 && (
+  <p class="order-apps" data-reveal="up">
+    <span class="order-apps__label">Also on</span>
+    {otherOrderApps.map((a) => (
+      <a class="order-apps__link" href={a.href} target="_blank" rel="noopener">{a.name} <Icon name="arrow-up-right" size={16} /><span class="sr-only"> (opens in a new tab)</span></a>
+    ))}
+  </p>
+)}
 
 <style>
   .order-cards { display: grid; gap: 1rem; }
@@ -67,4 +77,21 @@ const cards = [
   }
   .order-card:active { transform: scale(0.99); }
   .order-cards--compact .order-card__title { font-size: var(--step-3); margin-top: 0.75rem; }
+  .order-apps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; margin-top: 1rem; }
+  .order-apps__label { margin-right: 0.25rem; font-size: var(--step--1); font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-2); }
+  .order-apps__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px var(--line-gold);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 400ms var(--ease-out), color 400ms var(--ease-out);
+  }
+  .order-apps__link :global(svg) { color: var(--salmon); transition: color 400ms; }
+  .order-apps__link:hover, .order-apps__link:focus-visible { background: var(--salmon); color: var(--night); }
+  .order-apps__link:hover :global(svg), .order-apps__link:focus-visible :global(svg) { color: var(--night); }
 </style>

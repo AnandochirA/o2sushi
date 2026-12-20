@@ -1,0 +1,48 @@
+---
+// Upcoming holiday closures from site.json (hours.special), e.g. "Closed
+// Dec 23–25 for Christmas". Rendered at build time; ui.js hides each one once
+// its last day has passed, so nothing stale lingers until the next deploy.
+// `pill` sits beside the open/closed pill; `note` adds when we reopen.
+import site from '../data/site.json';
+import { upcomingClosures, zonedParts } from '../lib/hours.js';
+interface Props { variant?: 'pill' | 'note'; class?: string }
+const { variant = 'note', class: cls = '' } = Astro.props;
+const closures = upcomingClosures(site.hours, zonedParts(new Date(), site.timezone).ymd);
+---
+{closures.map((c) => (
+  <p class:list={['closure', `closure--${variant}`, cls]} data-closure-until={c.to}>
+    <span class="closure__mark" aria-hidden="true"></span>
+    <span>
+      <strong>{variant === 'pill' ? c.text : `${c.text}.`}</strong>
+      {variant === 'note' && c.back && <span class="closure__back"> {c.back}.</span>}
+    </span>
+  </p>
+))}
+
+<style>
+  .closure { --closure-accent: var(--salmon); display: flex; align-items: baseline; gap: 0.6em; margin: 0; }
+  .closure[hidden] { display: none; }
+  .closure__mark { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--closure-accent); flex: none; transform: translateY(-0.05em); }
+  .closure strong { font-weight: 650; }
+  .closure__back { opacity: 0.8; }
+
+  .closure--pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55em 0.95em 0.55em 0.85em;
+    border-radius: var(--radius);
+    font-size: var(--step--1);
+    line-height: 1.1;
+    background: color-mix(in oklab, var(--closure-accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--closure-accent) 55%, transparent);
+  }
+  .closure--pill .closure__mark { transform: none; }
+
+  .closure--note {
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius);
+    background: color-mix(in oklab, var(--closure-accent) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--closure-accent);
+    line-height: 1.45;
+  }
+</style>

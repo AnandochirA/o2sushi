@@ -10,7 +10,8 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export function initOpenStatus() {
   const pills = $$('[data-open-status]');
   const todayRows = $$('[data-hours-day]');
-  if (!pills.length && !todayRows.length) return;
+  const closures = $$('[data-closure-until]');
+  if (!pills.length && !todayRows.length && !closures.length) return;
   const update = () => {
     const s = getStatus(site.hours, site.timezone);
     const state = s.open ? (s.closingSoon ? 'soon' : 'open') : 'closed';
@@ -20,7 +21,9 @@ export function initOpenStatus() {
       set(el.querySelector('.status__label'), s.label);
       set(el.querySelector('.status__detail'), s.detail);
     }
-    const dow = zonedParts(new Date(), site.timezone).dow;
+    const { dow, ymd } = zonedParts(new Date(), site.timezone);
+    // Holiday notices: gone once their last day has passed.
+    for (const el of closures) el.hidden = ymd > el.dataset.closureUntil;
     for (const row of todayRows) {
       const isToday = row.dataset.hoursDay.split(',').map(Number).includes(dow);
       row.classList.toggle('is-today', isToday);

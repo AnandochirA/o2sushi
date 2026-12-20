@@ -23,14 +23,17 @@
     "neighborhood": "San Pablo Avenue"
   },
   "geo": null,
-  "phone": "+15109181676",
-  "phoneDisplay": "510-918-1676",
+  "phone": "+15109989484",
+  "phoneDisplay": "510-998-9484",
   "email": "",
   "cuisines": ["Japanese", "Sushi"],
   "priceRange": "$$",
   "links": {
     "doordash": "https://www.doordash.com/store/52541183/",
     "doordashPickup": "https://www.doordash.com/store/52541183/?pickup=true",
+    "ubereats": "",
+    "grubhub": "",
+    "_ubereats": "O2 Sushi's own store pages on Uber Eats and Grubhub. Once set, they appear on the Order page, the home page and in the schema.org data next to DoorDash.",
     "instagram": "https://www.instagram.com/o2.sushi/",
     "instagramHandle": "@o2.sushi",
     "instagramMessage": "https://ig.me/m/o2.sushi",
@@ -46,11 +49,11 @@
     "online": false,
     "_online": "true shows the online booking form; false shows 'Online booking coming soon' with the phone number instead (booking page and home page). Phone booking and walk-ins are unaffected.",
     "days": ["wed", "thu", "fri"],
-    "walkInNote": "Saturdays and Sundays are walk-in only. No booking needed: just come by.",
+    "walkInNote": "Saturdays and Sundays are walk-in only. No reservation needed: just come by.",
     "maxParty": 8,
     "largePartyNote": "For 9 or more, please call us so we can plan your table.",
     "slotMinutes": 15,
-    "lastSeatingMinutesBeforeClose": 45,
+    "lastSeatingMinutesBeforeClose": 0,
     "bookAheadDays": 60,
     "minLeadMinutes": 60,
     "turnstileSiteKey": "",
@@ -66,7 +69,12 @@
       "fri": [{ "open": "17:00", "close": "21:00" }],
       "sat": [{ "open": "17:00", "close": "21:00" }]
     },
-    "special": []
+    "special": [
+      { "date": "2026-12-23", "closed": true, "note": "Christmas" },
+      { "date": "2026-12-24", "closed": true, "note": "Christmas" },
+      { "date": "2026-12-25", "closed": true, "note": "Christmas" }
+    ],
+    "_special": "Days that differ from the weekly hours. A closed day: { \"date\": \"YYYY-MM-DD\", \"closed\": true, \"note\": \"Christmas\" }. Different hours: { \"date\": ..., \"slots\": [{ \"open\": \"17:00\", \"close\": \"20:00\" }], \"note\": ... }. Upcoming closures show as a notice on the home page, the Visit page and in the footer, and disappear on their own afterwards."
   },
   "sister": {
     "name": "O2 Eatery",

@@ -166,16 +166,16 @@
           "note": "Served with salad, 6 pieces of California roll, gyoza, rice and a croquette",
           "items": [
             {
-              "name": "Chicken Bento",
+              "name": "Chicken Teriyaki Bento",
               "price": 24
             },
             {
-              "name": "Salmon Bento",
+              "name": "Salmon Teriyaki Bento",
               "price": 26,
               "photo": "bento"
             },
             {
-              "name": "Beef Bento",
+              "name": "Beef Teriyaki Bento",
               "price": 26
             },
             {
@@ -250,8 +250,8 @@
               "price": 20
             },
             {
-              "name": "Tonkatsu Ramen",
-              "description": "Pork broth, chashu, egg and spinach",
+              "name": "Tonkotsu Ramen",
+              "description": "Pork broth, chashu, egg, spinach and green onions",
               "price": 18,
               "photo": "ramen"
             }
@@ -631,12 +631,12 @@
           "items": [
             {
               "name": "Cheesecake",
-              "description": "Mango or green tea",
+              "description": "Mango, green tea or strawberry",
               "price": 5
             },
             {
               "name": "Mochi Ice Cream",
-              "description": "Strawberry or green tea",
+              "description": "Strawberry, green tea, mango or chocolate",
               "price": 7
             },
             {
@@ -646,6 +646,7 @@
             },
             {
               "name": "Crepe Cake",
+              "description": "Mango, strawberry or matcha",
               "price": 11
             }
           ]
