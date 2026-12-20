@@ -130,10 +130,10 @@ The code can still send an ordinary text instead, through Plivo or Twilio, when 
 - [ ] Domain: decide it, add it in Vercel and set `SITE_URL`. Then point the O2 Eatery site's O2 Sushi links at it (`sister.url` in its `site.json`).
 - [ ] DoorDash (`links.doordash`): store 52541183, from the link the owner's side gave. Search lists it as "O2 Sushi, Albany", but it couldn't be opened from the build machine. Click it once, and the pickup link too.
 - [ ] Instagram (`links.instagram`, `links.instagramMessage`): `@o2.sushi` is printed on the paper menu but couldn't be opened from here. Click it once.
-- [x] Phone 510-918-1676: the same number as O2 Eatery, confirmed by the owner's side.
+- [x] Phone 510-998-9484: O2 Sushi's own number, from the owner's side (December 2026).
 - [ ] Facebook page (`links.facebook`, `links.facebookMessage`): none found, so Facebook is hidden for now.
 - [ ] Google listing: the address was Sumo Sushi before, and some map apps may still show that name. Once Google shows O2 Sushi, add `links.googleReviews` and `links.googleWriteReview`, and update Google Business Profile and Yelp.
-- [ ] Reservation rules: party limit 8, 15-minute slots, last seating 45 minutes before close, at least 60 minutes' notice. Sensible defaults, not yet confirmed by the owner.
+- [ ] Reservation rules: party limit 8, 15-minute slots, seating until the 9 PM close (`lastSeatingMinutesBeforeClose` is 0), at least 60 minutes' notice. Party size, slots and notice are defaults, not yet confirmed by the owner.
 - [ ] Menu: the **O2 Special Roll** has no description (the printed menu repeats the Dragon roll's). Beer is printed "6 | 9" under a glass | bottle heading, and sake has no pour sizes.
 - [ ] Reviews: none yet. Yelp has some, but they couldn't be read from here; add at least 3 real quotes, word for word, to show the section.
 - [ ] Photos: they come from DoorDash's shoot (the logo is now cropped out). Confirm the owner may use them on their own site, or get the originals.

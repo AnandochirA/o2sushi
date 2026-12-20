@@ -6,6 +6,7 @@ import Icon from './Icon.astro';
 import site from '../data/site.json';
 import { hoursRows, dayRangeText } from '../lib/hours.js';
 import { bookCta } from '../lib/booking.js';
+import Closures from './Closures.astro';
 
 const year = new Date().getFullYear();
 const hours = hoursRows(site.hours).sort((a, b) => Number(a.text === 'Closed') - Number(b.text === 'Closed'));
@@ -54,6 +55,7 @@ const onReserve = Astro.url.pathname.startsWith('/reserve');
         <ul role="list" class="site-footer__list">
           {hours.map((h) => <li><span>{h.label}</span> <span class="tnum">{h.text}</span></li>)}
         </ul>
+        <Closures class="site-footer__closure" />
         <p class="site-footer__small muted">Tables by request {bookDays}. Weekends are <span class="nowrap">walk-in</span>.</p>
       </section>
 
@@ -132,6 +134,7 @@ const onReserve = Astro.url.pathname.startsWith('/reserve');
   .site-footer__h .jp { font-size: 0.95em; letter-spacing: 0.1em; color: var(--fg-2); }
   address { font-style: normal; font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; line-height: 1.25; }
   .site-footer__small { margin-top: 0.9rem; font-size: var(--step--1); }
+  .site-footer :global(.site-footer__closure) { margin-top: 0.9rem; font-size: var(--step--1); }
   .site-footer__list { display: grid; gap: 0.6rem; }
   .site-footer__list li { display: flex; justify-content: space-between; gap: 1rem; }
   .site-footer__list--links li { justify-content: flex-start; }

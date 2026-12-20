@@ -17,17 +17,24 @@ test('weekends are walk-in only', () => {
 });
 
 test('requests are taken Wednesday to Friday only', () => {
-  assert.equal(validateReservation({ ...good, date: '2026-12-23' }, site, now).ok, true); // Wed
-  assert.equal(validateReservation({ ...good, date: '2026-12-24' }, site, now).ok, true); // Thu
+  assert.equal(validateReservation({ ...good, date: '2026-12-30' }, site, now).ok, true); // Wed
+  assert.equal(validateReservation({ ...good, date: '2026-12-31' }, site, now).ok, true); // Thu
   assert.equal(validateReservation({ ...good, date: '2026-12-21' }, site, now).ok, false); // Mon: closed
   assert.equal(validateReservation({ ...good, date: '2026-12-22' }, site, now).ok, false); // Tue: closed
 });
 
-test('seatings run 5 PM to 8:15 PM (last seating 45 minutes before the 9 PM close)', () => {
+test('seatings run 5 PM to 9 PM', () => {
   assert.equal(validateReservation({ ...good, time: '17:00' }, site, now).ok, true);
   assert.equal(validateReservation({ ...good, time: '20:15' }, site, now).ok, true);
-  assert.ok(validateReservation({ ...good, time: '20:30' }, site, now).errors.time);
+  assert.equal(validateReservation({ ...good, time: '21:00' }, site, now).ok, true);
+  assert.ok(validateReservation({ ...good, time: '21:15' }, site, now).errors.time);
   assert.ok(validateReservation({ ...good, time: '16:45' }, site, now).errors.time);
+});
+
+test('closed December 23 to 25 for Christmas', () => {
+  for (const date of ['2026-12-23', '2026-12-24', '2026-12-25']) {
+    assert.equal(validateReservation({ ...good, date }, site, now).ok, false, date);
+  }
 });
 
 test('same-day requests need an hour’s notice', () => {

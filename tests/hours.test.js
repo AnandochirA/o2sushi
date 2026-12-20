@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getStatus, bookableTimes, hoursRows, formatTime, openingHoursSpec, dayRangeText } from '../src/lib/hours.js';
+import { getStatus, bookableTimes, hoursRows, formatTime, openingHoursSpec, dayRangeText, upcomingClosures, dateRangeText } from '../src/lib/hours.js';
 
 const TZ = 'America/Los_Angeles';
 const daily = (open, close) =>
@@ -99,8 +99,15 @@ test('O2 Sushi: hours rows', () => {
 });
 
 test('O2 Sushi: Monday evening says it opens Wednesday', () => {
-  const s = getStatus(site.hours, TZ, at('2026-12-21T18:00')); // Mon
+  const s = getStatus(site.hours, TZ, at('2026-12-28T18:00')); // Mon
   assert.deepEqual([s.open, s.detail], [false, 'opens Wednesday 5 PM']);
+});
+
+test('O2 Sushi: Christmas week reopens Saturday', () => {
+  const mon = getStatus(site.hours, TZ, at('2026-12-21T18:00'));
+  assert.equal(mon.detail, 'opens Saturday 5 PM');
+  const wed = getStatus(site.hours, TZ, at('2026-12-23T18:00'));
+  assert.deepEqual([wed.open, wed.label, wed.detail], [false, 'Closed today', 'opens Saturday 5 PM']);
 });
 
 test('O2 Sushi: open Saturday night, closing soon at 8:40', () => {
@@ -109,7 +116,7 @@ test('O2 Sushi: open Saturday night, closing soon at 8:40', () => {
 });
 
 test('O2 Sushi: Sunday after close opens Wednesday', () => {
-  const s = getStatus(site.hours, TZ, at('2026-12-20T21:30'));
+  const s = getStatus(site.hours, TZ, at('2026-12-27T21:30'));
   assert.equal(s.detail, 'opens Wednesday 5 PM');
 });
 
@@ -118,4 +125,20 @@ test('day range text', () => {
   assert.equal(dayRangeText(['sat', 'sun']), 'Saturday and Sunday');
   assert.equal(dayRangeText(['mon', 'wed', 'fri']), 'Monday, Wednesday, Friday');
   assert.equal(dayRangeText(['wed', 'thu', 'fri', 'sat', 'sun']), 'Wednesday to Sunday');
+});
+
+test('upcoming closures merge back-to-back days and say when we reopen', () => {
+  const hours = { weekly: site.hours.weekly, special: [
+    { date: '2026-12-23', closed: true, note: 'Christmas' },
+    { date: '2026-12-24', closed: true, note: 'Christmas' },
+    { date: '2026-12-25', closed: true, note: 'Christmas' },
+    { date: '2026-12-31', slots: [{ open: '17:00', close: '20:00' }], note: 'New Year’s Eve' },
+  ] };
+  assert.deepEqual(upcomingClosures(hours, '2026-12-20'), [
+    { from: '2026-12-23', to: '2026-12-25', note: 'Christmas', text: 'Closed Dec 23–25 for Christmas', back: 'Back Saturday, Dec 26 at 5 PM' },
+  ]);
+  assert.equal(upcomingClosures(hours, '2026-12-24')[0].from, '2026-12-23'); // still showing on the 24th
+  assert.deepEqual(upcomingClosures(hours, '2026-12-26'), []);
+  assert.equal(dateRangeText('2026-12-31', '2027-01-02'), 'Dec 31 – Jan 2');
+  assert.equal(dateRangeText('2026-12-25', '2026-12-25'), 'Dec 25');
 });

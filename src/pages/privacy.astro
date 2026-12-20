@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { siteData as site } from '../lib/site-url.js';
 import '../styles/legal.css';
+import { orderApps, orderAppNames } from '../lib/order-apps.js';
 
 const updated = 'December 2026';
 ---
@@ -49,7 +50,7 @@ const updated = 'December 2026';
 
         <h3>Ordering</h3>
         <p>
-          Online orders, for delivery and pickup, are placed with DoorDash. When you order there, DoorDash’s own privacy policy applies.
+          Online orders, for delivery and pickup, are placed with {orderAppNames('or')}. When you order there, {orderApps.length > 1 ? 'that service’s' : 'DoorDash’s'} own privacy policy applies.
         </p>
 
         <h3>Browsing this site</h3>

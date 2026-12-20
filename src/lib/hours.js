@@ -225,3 +225,38 @@ export function dayRangeText(keys, sep = ' to ') {
     ? `${DAY_LONG[idx[0]]}${sep}${DAY_LONG[idx[idx.length - 1]]}`
     : idx.map((d) => DAY_LONG[d]).join(idx.length === 2 ? ' and ' : ', ');
 }
+
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const md = (ymd) => [MONTH_SHORT[Number(ymd.slice(5, 7)) - 1], Number(ymd.slice(8, 10))];
+
+/** "Dec 25", "Dec 23–25", "Dec 31 – Jan 2". */
+export function dateRangeText(from, to) {
+  const [m1, d1] = md(from);
+  const [m2, d2] = md(to);
+  if (from === to) return `${m1} ${d1}`;
+  return m1 === m2 ? `${m1} ${d1}–${d2}` : `${m1} ${d1} – ${m2} ${d2}`;
+}
+
+/**
+ * Closed special dates, back-to-back days that share a note merged into one
+ * run, keeping the runs that haven't ended by `todayYmd`:
+ * [{ from, to, note, text: 'Closed Dec 23–25 for Christmas', back: 'Back Saturday, Dec 26 at 5 PM' }]
+ */
+export function upcomingClosures(hours, todayYmd) {
+  const days = (hours.special || []).filter((s) => s.closed).sort((a, b) => a.date.localeCompare(b.date));
+  const runs = [];
+  for (const s of days) {
+    const last = runs.at(-1);
+    if (last && addDays(last.to, 1) === s.date && last.note === (s.note || '')) last.to = s.date;
+    else runs.push({ from: s.date, to: s.date, note: s.note || '' });
+  }
+  return runs.filter((r) => r.to >= todayYmd).map((r) => {
+    const next = nextOpening(hours, r.to, 1440);
+    const [m, d] = next ? md(next.ymd) : [];
+    return {
+      ...r,
+      text: `Closed ${dateRangeText(r.from, r.to)}${r.note ? ` for ${r.note}` : ''}`,
+      back: next ? `Back ${DAY_LONG[dowOf(next.ymd)]}, ${m} ${d} at ${formatTime(next.open)}` : '',
+    };
+  });
+}

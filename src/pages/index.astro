@@ -9,12 +9,14 @@ import Noren from '../components/Noren.astro';
 import OpenStatus from '../components/OpenStatus.astro';
 import HoursTable from '../components/HoursTable.astro';
 import OrderCards from '../components/OrderCards.astro';
+import Closures from '../components/Closures.astro';
 import Reviews from '../components/Reviews.astro';
 import site from '../data/site.json';
 import menu from '../data/menu.json';
 import { photo } from '../lib/images';
 import { bookableTimes, formatTime, dayRangeText, DAY_KEYS } from '../lib/hours.js';
 import { bookCta } from '../lib/booking.js';
+import { orderAppNames } from '../lib/order-apps.js';
 
 type Item = { name: string; description?: string; price: number | number[]; photo?: string };
 const section = (id: string) => menu.sections.find((s) => s.id === id)!;
@@ -45,6 +47,10 @@ const sake = section('drinks').groups.find((g) => g.title === 'Sake')!.items as 
 const openDays = DAY_KEYS.filter((k) => (site.hours.weekly as Record<string, unknown[]>)[k].length);
 const openRange = dayRangeText(['wed', 'thu', 'fri', 'sat', 'sun'].filter((k) => openDays.includes(k)));
 const slot = (site.hours.weekly as Record<string, { open: string; close: string }[]>).wed[0];
+// Hero hours line: "Wednesday–Sunday" and "5–9 PM".
+const dinnerDays = openRange.replace(' to ', '–');
+const [openT, closeT] = [formatTime(slot.open), formatTime(slot.close)];
+const dinnerTimes = openT.slice(-2) === closeT.slice(-2) ? `${openT.slice(0, -3)}–${closeT}` : `${openT}–${closeT}`;
 const bookDays = dayRangeText(site.reservations.days);
 const seatings = bookableTimes(site.hours, site.timezone, '2030-01-09', {
   step: site.reservations.slotMinutes,
@@ -55,8 +61,8 @@ const seatings = bookableTimes(site.hours, site.timezone, '2030-01-09', {
 const story =
   'From the family behind O2 Eatery on Solano Avenue: our sushi dinners now have a home of their own in Albany. Rolls and sashimi, bento boxes and bowls of ramen, with sake and Japanese beer alongside.';
 const kitchen = [
-  { img: 'bento', color: 'tamago', jp: '弁当', name: 'Bento Box', text: 'Salad, six pieces of California roll, gyoza, rice and a croquette, with chicken, salmon, beef or saba.', from: 24, href: '/menu/#bento', alt: 'Salmon bento in a red lacquer box with rice, California roll, gyoza and an orange slice' },
-  { img: 'ramen', color: 'gari', jp: 'ラーメン', name: 'Tonkatsu Ramen', text: 'Pork broth, chashu, egg and spinach.', from: 18, href: '/menu/#noodles', alt: 'Tonkatsu ramen in a blue bowl with chashu, a soft egg, spinach and fish cake' },
+  { img: 'bento', color: 'tamago', jp: '弁当', name: 'Bento Box', text: 'Salad, six pieces of California roll, gyoza, rice and a croquette, with chicken, salmon or beef teriyaki, or saba.', from: 24, href: '/menu/#bento', alt: 'Salmon bento in a red lacquer box with rice, California roll, gyoza and an orange slice' },
+  { img: 'ramen', color: 'gari', jp: 'ラーメン', name: 'Tonkotsu Ramen', text: 'Pork broth, chashu, egg, spinach and green onions.', from: 18, href: '/menu/#noodles', alt: 'Tonkotsu ramen in a blue bowl with chashu, a soft egg, spinach and fish cake' },
   { img: 'katsu', color: 'salmon', jp: 'カツ', name: 'Katsu Plate', text: 'Chicken or pork katsu with salad, rice and miso soup.', from: 25, href: '/menu/#katsu', alt: 'Katsu plate on a black tray with salad, rice and tempura vegetables' },
 ];
 ---
@@ -91,7 +97,8 @@ const kitchen = [
           </div>
         </div>
         <p class="hero__lead" data-reveal="up" data-delay="0.3" data-immediate>
-          Rolls, sashimi, bento and ramen on San Pablo Avenue. Dinner {openRange}, {formatTime(slot.open)} to {formatTime(slot.close)}.
+          Fresh sushi, handcrafted rolls, sashimi, bento boxes, ramen, and other Japanese favorites in the heart of Albany.
+          <span class="hero__hours"><span>Dinner</span><span class="hero__dot" aria-hidden="true">•</span><span>{dinnerDays}</span><span class="hero__dot" aria-hidden="true">•</span><span>{dinnerTimes}</span></span>
         </p>
         <div class="hero__ctas" data-hero-ctas data-reveal="up" data-delay="0.42" data-immediate>
           <Button {...bookCta()} size="lg" />
@@ -106,6 +113,7 @@ const kitchen = [
 
     <div class="container hero__bar" data-reveal="fade" data-delay="0.6" data-immediate>
       <OpenStatus />
+      <Closures variant="pill" />
       <a class="link" href={site.links.googleMaps} target="_blank" rel="noopener"><Icon name="pin" size={18} /> {site.address.street}, {site.address.city}<span class="sr-only"> (opens Google Maps in a new tab)</span></a>
       <a class="link" href={`tel:${site.phone}`}><Icon name="phone" size={18} /> {site.phoneDisplay}</a>
       <a class="link" href={site.links.doordash} target="_blank" rel="noopener"><Icon name="bag" size={18} /> Order on DoorDash<span class="sr-only"> (opens in a new tab)</span></a>
@@ -315,7 +323,7 @@ const kitchen = [
         <div class="plan__order">
           <p class="kicker" data-reveal="up">Order <span class="jp" aria-hidden="true" lang="ja">ご注文</span></p>
           <h3 class="plan__title h2" data-split="lines">Sushi <em>at home.</em></h3>
-          <p class="muted" data-reveal="up" data-delay="0.1">Delivery or pickup through DoorDash, during opening hours.</p>
+          <p class="muted" data-reveal="up" data-delay="0.1">Delivery or pickup through {orderAppNames()}, during opening hours.</p>
           <OrderCards compact />
         </div>
       </div>
@@ -574,7 +582,12 @@ const kitchen = [
     width: clamp(96px, 0.78em, 176px);
     rotate: -10deg;
   }
-  .hero__lead { max-width: 34ch; font-size: var(--step-1); line-height: 1.45; color: color-mix(in oklab, var(--rice) 88%, transparent); }
+  .hero__lead { max-width: 40ch; font-size: var(--step-1); line-height: 1.45; color: color-mix(in oklab, var(--rice) 88%, transparent); }
+  .hero__hours { display: block; margin-top: 0.7em; font-weight: 600; color: var(--rice); }
+  .hero__hours > span { white-space: nowrap; }
+  .hero__dot { margin-inline: 0.55em; color: var(--salmon); }
+  @media (max-width: 479px) { .hero__hours { font-size: 0.86em; } .hero__dot { margin-inline: 0.4em; } }
+  @media (max-width: 359px) { .hero__hours { font-size: 0.78em; } }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .hero__side { display: grid; justify-items: center; gap: 1.5rem; padding-bottom: 0.5rem; }
   .hero__jp { font-size: clamp(1.2rem, 1.8vw, 1.7rem); color: var(--gold); }
