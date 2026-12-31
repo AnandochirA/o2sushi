@@ -31,9 +31,11 @@ test('seatings run 5 PM to 9 PM', () => {
   assert.ok(validateReservation({ ...good, time: '16:45' }, site, now).errors.time);
 });
 
-test('closed December 23 to 25 for Christmas', () => {
+test('no requests on a holiday closure (sample: December 23 to 25)', () => {
+  const special = ['2026-12-23', '2026-12-24', '2026-12-25'].map((date) => ({ date, closed: true, note: 'Christmas' }));
+  const closedSite = { ...site, hours: { ...site.hours, special } };
   for (const date of ['2026-12-23', '2026-12-24', '2026-12-25']) {
-    assert.equal(validateReservation({ ...good, date }, site, now).ok, false, date);
+    assert.equal(validateReservation({ ...good, date }, closedSite, now).ok, false, date);
   }
 });
 

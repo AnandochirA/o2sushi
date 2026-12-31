@@ -69,11 +69,7 @@
       "fri": [{ "open": "17:00", "close": "21:00" }],
       "sat": [{ "open": "17:00", "close": "21:00" }]
     },
-    "special": [
-      { "date": "2026-12-23", "closed": true, "note": "Christmas" },
-      { "date": "2026-12-24", "closed": true, "note": "Christmas" },
-      { "date": "2026-12-25", "closed": true, "note": "Christmas" }
-    ],
+    "special": [],
     "_special": "Days that differ from the weekly hours. A closed day: { \"date\": \"YYYY-MM-DD\", \"closed\": true, \"note\": \"Christmas\" }. Different hours: { \"date\": ..., \"slots\": [{ \"open\": \"17:00\", \"close\": \"20:00\" }], \"note\": ... }. Upcoming closures show as a notice on the home page, the Visit page and in the footer, and disappear on their own afterwards."
   },
   "sister": {

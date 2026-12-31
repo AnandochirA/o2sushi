@@ -103,10 +103,14 @@ test('O2 Sushi: Monday evening says it opens Wednesday', () => {
   assert.deepEqual([s.open, s.detail], [false, 'opens Wednesday 5 PM']);
 });
 
-test('O2 Sushi: Christmas week reopens Saturday', () => {
-  const mon = getStatus(site.hours, TZ, at('2026-12-21T18:00'));
+// A sample holiday closure on the real weekly hours (the live closure dates come and go).
+const christmas = ['2026-12-23', '2026-12-24', '2026-12-25'].map((date) => ({ date, closed: true, note: 'Christmas' }));
+const sushiChristmas = { weekly: site.hours.weekly, special: christmas };
+
+test('O2 Sushi: a Christmas closure week reopens Saturday', () => {
+  const mon = getStatus(sushiChristmas, TZ, at('2026-12-21T18:00'));
   assert.equal(mon.detail, 'opens Saturday 5 PM');
-  const wed = getStatus(site.hours, TZ, at('2026-12-23T18:00'));
+  const wed = getStatus(sushiChristmas, TZ, at('2026-12-23T18:00'));
   assert.deepEqual([wed.open, wed.label, wed.detail], [false, 'Closed today', 'opens Saturday 5 PM']);
 });
 
